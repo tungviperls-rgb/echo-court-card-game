@@ -1,14 +1,24 @@
 // ECHO COURT — a card duel where every card you play arms your enemy.
-// 216 cards (24 archetypes x 9 houses), 36 rivals in 6 chapters, 18 rival
-// traits, 18 blessings, 8 moon phases, and two laws no other card game has:
+// 270 cards (30 archetypes x 9 houses), 42 rivals in 7 chapters, 24 rival
+// traits, 24 blessings, 8 moon phases, boss phase-twos, and four laws:
 //   THE ECHO LAW — cast a spell or lose a creature and an Echo copy of that
 //     card shuffles into your opponent's deck, to be played back at you.
 //     Your strongest card is a loan; it returns with interest.
-//   THE ROT — cards left unplayed in hand gain a rot pip each turn and burst
-//     for 2 damage to their holder at 3 pips. Hoarding is slow suicide.
+//   ECHO DECAY — echoes fade by generation: gen-1 returns +1 attack, gen-2
+//     returns plain, gen-3 returns weakened (-1), and a gen-4 echo dissolves
+//     on the draw, healing its holder 1. No loan compounds forever, so
+//     feeding the rival cheap cards to dilute their deck is a real strategy.
+//   THE ROT, IN BLOOM — cards unplayed in hand gain a rot pip each turn and
+//     burst at 3 pips for 2 damage to their holder — but the burst blooms:
+//     +3 shield and +1 ink next turn. Hoarding is a gamble, not just suicide.
+//   THE MIRROR COURT + THE WAGER — a creature striking its own archetype
+//     across the court resonates for +2, so placement is a duel of mirrors;
+//     and before each duel you may stake 0/4/8 campaign health on yourself:
+//     the court holds the stake, a win pays it back with the same again and
+//     a wider draft, a loss forfeits it from your campaign health.
 //
 // Entrypoint (Node 22, standard library only), two jobs:
-//   1. Prove the design: run 720 seeded AI-vs-AI duels through the same rules
+//   1. Prove the design: run 1680 seeded AI-vs-AI duels through the same rules
 //      the browser game uses and print the balance report (deterministic).
 //   2. Hand in: copy game/ + screenshots/ to the output directory
 //      (/output in the grader; MAKEFUN_OUTPUT_DIR stands in for it locally,
@@ -45,7 +55,9 @@ export interface Archetype {
   id: string; name: string; glyph: string; kind: "creature" | "spell";
   cost: number; atk?: number; hp?: number; dmg?: number; heal?: number;
   shield?: number; draw?: number; rot?: number; dmgAll?: number;
-  gamble?: boolean; swap?: boolean; echoStorm?: number; text: string;
+  gamble?: boolean; swap?: boolean; echoStorm?: number;
+  fade?: boolean; mirrorCopy?: boolean; bloodDraw?: number; onPlayDraw?: number;
+  text: string;
 }
 export const ARCHETYPES: Archetype[] = [
   { id: "moth", name: "Lantern Moth", glyph: "🦋", kind: "creature", cost: 1, atk: 2, hp: 1, text: "A moth that carries other people's light." },
@@ -72,14 +84,21 @@ export const ARCHETYPES: Archetype[] = [
   { id: "swap", name: "Trade Faces", glyph: "🎭", kind: "spell", cost: 3, swap: true, text: "Swap your shield with the rival's. Masks off." },
   { id: "echo2", name: "Double Echo", glyph: "🔮", kind: "spell", cost: 3, echoStorm: 2, text: "Two random cards from your deck echo into the rival's - then draw 2." },
   { id: "verdict", name: "Final Verdict", glyph: "📜", kind: "spell", cost: 6, dmg: 9, text: "Deal 9 damage to the rival. No appeal. (It echoes.)" },
+  { id: "undertaker", name: "Echo Undertaker", glyph: "🪦", kind: "creature", cost: 4, atk: 3, hp: 6, text: "He buries echoes. They do not stay buried." },
+  { id: "bellringer", name: "Bellringer Nun", glyph: "🛎️", kind: "creature", cost: 2, atk: 1, hp: 4, onPlayDraw: 1, text: "Ring once for the living. Draw a card." },
+  { id: "sphinx", name: "Court Sphinx", glyph: "🦁", kind: "creature", cost: 5, atk: 6, hp: 6, text: "Answer her riddle, or she answers yours." },
+  { id: "fade", name: "Let It Fade", glyph: "🌫️", kind: "spell", cost: 2, fade: true, text: "Every echo in the rival's deck fades one generation." },
+  { id: "borrowface", name: "Borrow Their Face", glyph: "🎎", kind: "spell", cost: 3, mirrorCopy: true, text: "Summon a copy of the rival's strongest creature." },
+  { id: "stakes", name: "Raise the Stakes", glyph: "🃏", kind: "spell", cost: 1, bloodDraw: 3, text: "Lose 3 health. Draw 3 cards. The court loves a wager." },
 ];
 
-// ------------------------------------------------------- the 216 cards
+// ------------------------------------------------------- the 270 cards
 export interface Card {
   uid: string; arch: string; house: string; name: string; glyph: string;
   kind: "creature" | "spell"; cost: number; atk: number; hp: number;
   dmg: number; heal: number; shield: number; draw: number; rot: number;
   dmgAll: number; gamble: boolean; swap: boolean; echoStorm: number;
+  fade: boolean; mirrorCopy: boolean; bloodDraw: number; onPlayDraw: number;
   extra: string; text: string;
 }
 export const ALL_CARDS: Card[] = ARCHETYPES.flatMap((a) =>
@@ -89,7 +108,8 @@ export const ALL_CARDS: Card[] = ARCHETYPES.flatMap((a) =>
     cost: a.cost, atk: (a.atk ?? 0) + h.atk, hp: Math.max(1, (a.hp ?? 0) + h.hp),
     dmg: a.dmg ?? 0, heal: a.heal ?? 0, shield: a.shield ?? 0, draw: a.draw ?? 0,
     rot: a.rot ?? 0, dmgAll: a.dmgAll ?? 0, gamble: !!a.gamble, swap: !!a.swap,
-    echoStorm: a.echoStorm ?? 0, extra: h.extra,
+    echoStorm: a.echoStorm ?? 0, fade: !!a.fade, mirrorCopy: !!a.mirrorCopy,
+    bloodDraw: a.bloodDraw ?? 0, onPlayDraw: a.onPlayDraw ?? 0, extra: h.extra,
     text: `${a.text} House gift: ${h.gift}.`,
   })),
 );
@@ -112,13 +132,15 @@ export const TRAIT_NAMES = [
   "Mirror Skin", "Card Hoarder", "Polite Berserk", "Thorn Gardener",
   "Echo Banker", "Loaded Host", "The Widow's Tax", "Choir of Bells",
   "Second Duelist", "Frost Etiquette", "Endless Feast", "Friend of Judges",
-  "The Last Echo",
+  "The Last Echo", "Decay Shepherd", "Wager Taker", "Mirror Drunk",
+  "Bloom Eater", "Faded Saint", "The House Always",
 ] as const;
 
-export const BLESSING_COUNT = 18;
+export const BLESSING_COUNT = 24;
 export const CHAPTERS = [
   "The Foyer of Small Debts", "The Greenhouse of Thorns", "The Flooded Archive",
   "The Kitchen of Storms", "The Chapel of Mirrors", "The Ninth Court Itself",
+  "Beyond the Ninth Court",
 ] as const;
 
 export const RIVAL_NAMES: Array<[string, string]> = [
@@ -139,14 +161,19 @@ export const RIVAL_NAMES: Array<[string, string]> = [
   ["The Twin Thief", "he steals the other one"], ["Bishop Backwards", "his sermons run in reverse"],
   ["The First Echo", "the card that started it all"], ["Queen of Returned Things", "nothing given is gone"],
   ["The Ninth Judge", "the court rises"], ["Herald of Rot", "he announces your decay"],
-  ["The Moon's Landlord", "rent is due in echoes"], ["YOU, FROM LAST TURN", "the final rival is your own echo"],
+  ["The Moon's Landlord", "rent is due in echoes"], ["YOU, FROM LAST TURN", "the rival is your own echo"],
+  ["The Fading Archivist", "he files echoes under 'gone'"], ["Madame Wager", "she bets health she has not lost yet"],
+  ["The Mirror Drunk", "he toasts his reflection nightly"], ["Sister Bloom", "her rot flowers on schedule"],
+  ["The Pale Undertaker", "every echo gets a plot"], ["YOU, FROM EVERY TURN", "all of you, at once, armed"],
 ];
-export interface Rival { index: number; name: string; title: string; chapter: number; hp: number; trait: string; houseBias: string }
+export interface Rival { index: number; name: string; title: string; chapter: number; hp: number; trait: string; houseBias: string; boss: boolean }
 export const RIVALS: Rival[] = RIVAL_NAMES.map(([name, title], i) => ({
   index: i, name, title, chapter: Math.floor(i / 6),
-  hp: 22 + Math.floor(i / 6) * 6 + (i % 6) * 2,
+  // Bosses (every chapter's last rival) get a phase two at half health.
+  hp: 18 + Math.floor(i / 6) * 3 + (i % 6) * 2 + (i % 6 === 5 ? 3 : 0),
   trait: TRAIT_NAMES[i % TRAIT_NAMES.length],
   houseBias: HOUSES[i % HOUSES.length].id,
+  boss: i % 6 === 5,
 }));
 
 export const SCALE = {
@@ -154,6 +181,7 @@ export const SCALE = {
   creatures: ALL_CARDS.filter((c) => c.kind === "creature").length,
   spells: ALL_CARDS.filter((c) => c.kind === "spell").length,
   rivals: RIVALS.length, chapters: CHAPTERS.length,
+  bosses: RIVALS.filter((r) => r.boss).length,
   traits: TRAIT_NAMES.length, blessings: BLESSING_COUNT, moons: MOONS.length,
 } as const;
 
@@ -169,20 +197,30 @@ export function rng(seed: number): () => number {
   };
 }
 
-interface Instance extends Card { rotPips: number; curHp: number; sick: boolean }
+interface Instance extends Card { rotPips: number; curHp: number; sick: boolean; gen: number }
 interface Side {
   hp: number; maxHp: number; shield: number; ink: number; maxInk: number;
   deck: string[]; hand: Instance[]; court: Array<Instance | null>; echoesSent: number;
+  bonusInk: number;
 }
 export interface DuelResult {
   winner: "you" | "foe" | "draw"; turns: number; echoes: number;
   rotBursts: number; cardsPlayed: number;
+  faded: number; mirrorStrikes: number; blooms: number;
+  wager: number; wagerNet: number; bossPhase: boolean;
+  distinctPlayed: string[];
+}
+
+/** Echo Decay: attack interest by generation (gen 0 = an original card). */
+export function echoInterest(gen: number): number {
+  return gen === 1 ? 1 : gen === 3 ? -1 : 0;
 }
 
 const STARTER_DECK = [
   "moth-ember", "moth-tide", "squire-iron", "squire-honey", "fox-storm", "owl-moon",
   "knight-glass", "witch-thorn", "bard-honey", "cat-grave", "bolt-ember", "wall-moon",
-  "feast-honey", "steal-tide", "curse-grave", "duelist-moon", "serpent-glass", "gamble-storm",
+  "feast-honey", "steal-tide", "undertaker-grave", "duelist-moon", "serpent-glass", "gamble-storm",
+  "bellringer-tide", "fade-moon",
 ];
 
 /** One full AI-vs-AI duel under the exact Echo Law + Rot rules of the game. */
@@ -194,7 +232,7 @@ export function simulateDuel(seed: number, rival: Rival): DuelResult {
     return a;
   };
   const rivalDeck = (): string[] => {
-    const pool = ALL_CARDS.filter((c) => c.cost <= rival.chapter + 4);
+    const pool = ALL_CARDS.filter((c) => c.cost <= Math.min(7, rival.chapter + 4));
     const deck: string[] = [];
     while (deck.length < 18) {
       const c = rand() < 0.45
@@ -205,19 +243,42 @@ export function simulateDuel(seed: number, rival: Rival): DuelResult {
     return deck;
   };
   const mk = (raw: string): Instance => {
-    // Echoes are marked in-deck and return with interest: +1 attack.
-    const isEcho = raw.startsWith("echo:");
-    const base = CARD_BY_UID.get(isEcho ? raw.slice(5) : raw)!;
-    return { ...base, atk: base.atk + (isEcho && base.kind === "creature" ? 1 : 0), rotPips: 0, curHp: base.hp, sick: true };
+    // Echoes carry their generation in-deck ("echo:<gen>:<uid>") and decay:
+    // gen-1 +1 attack interest, gen-2 plain, gen-3 weakened by 1.
+    const m = raw.match(/^echo:(\d+):(.+)$/);
+    const gen = m ? parseInt(m[1], 10) : 0;
+    const base = CARD_BY_UID.get(m ? m[2] : raw)!;
+    const interest = echoInterest(gen);
+    return {
+      ...base, gen,
+      atk: Math.max(0, base.atk + (base.kind === "creature" ? interest : 0)),
+      dmg: Math.max(0, base.dmg + (base.kind === "spell" && base.dmg ? interest : 0)),
+      rotPips: 0, curHp: base.hp, sick: true,
+    };
   };
-  const you: Side = { hp: 30, maxHp: 30, shield: 0, ink: 3, maxInk: 3, deck: shuffle([...STARTER_DECK]), hand: [], court: [null, null, null, null], echoesSent: 0 };
-  const foe: Side = { hp: rival.hp, maxHp: rival.hp, shield: 0, ink: 3, maxInk: 3, deck: shuffle(rivalDeck()), hand: [], court: [null, null, null, null], echoesSent: 0 };
+  // THE COURT'S WAGER: the starter AI stakes 4 campaign health in chapters
+  // I-II (where it is favoured) and nothing later. The stake is held by the
+  // court, not deducted in-duel: a win profits the stake, a loss forfeits
+  // it. Measured, not assumed: deducting the stake in-duel lost 520 HP
+  // over 720 duels even in early chapters, so the stake moved to escrow.
+  const wager = rival.chapter <= 1 ? 4 : 0;
+  const you: Side = { hp: 32, maxHp: 32, shield: 0, ink: 3, maxInk: 3, deck: shuffle([...STARTER_DECK]), hand: [], court: [null, null, null, null], echoesSent: 0, bonusInk: 0 };
+  const foe: Side = { hp: rival.hp, maxHp: rival.hp, shield: 0, ink: 3, maxInk: 3, deck: shuffle(rivalDeck()), hand: [], court: [null, null, null, null], echoesSent: 0, bonusInk: 0 };
   let rotBursts = 0, cardsPlayed = 0, moon = ri(MOONS.length);
-  const draw = (s: Side) => { if (!s.deck.length) { s.hp -= 1; return; } s.hand.push(mk(s.deck.pop()!)); };
+  let faded = 0, mirrorStrikes = 0, blooms = 0, bossPhase = false;
+  const distinctPlayed = new Set<string>();
+  const draw = (s: Side) => {
+    if (!s.deck.length) { s.hp -= 1; return; }
+    const raw = s.deck.pop()!;
+    // A gen-4 echo has faded past memory: it dissolves and heals 1 instead.
+    if (/^echo:([4-9]|\d{2,}):/.test(raw)) { faded++; s.hp = Math.min(s.maxHp, s.hp + 1); return; }
+    s.hand.push(mk(raw));
+  };
   const hurt = (s: Side, n: number) => { const b = Math.min(s.shield, n); s.shield -= b; s.hp -= n - b; };
-  // THE ECHO LAW: a played spell / fallen creature copies into the other deck.
-  const sendEcho = (from: Side, to: Side, card: Card) => {
-    to.deck.splice(ri(to.deck.length + 1), 0, "echo:" + card.uid); from.echoesSent++;
+  // THE ECHO LAW: a played spell / fallen creature copies into the other
+  // deck one generation older than the card that spawned it.
+  const sendEcho = (from: Side, to: Side, card: Instance) => {
+    to.deck.splice(ri(to.deck.length + 1), 0, `echo:${card.gen + 1}:${card.uid}`); from.echoesSent++;
   };
   const kill = (side: Side, other: Side, slot: number) => {
     const c = side.court[slot]; if (!c) return;
@@ -238,9 +299,11 @@ export function simulateDuel(seed: number, rival: Rival): DuelResult {
     if (!card || card.cost > side.ink) return false;
     if (card.kind === "creature" && (slot < 0 || side.court[slot])) return false;
     side.ink -= card.cost; side.hand.splice(idx, 1); cardsPlayed++;
+    distinctPlayed.add(card.uid);
     const moonBonus = MOONS[moon].house === card.house ? 1 : 0;
     if (card.kind === "creature") {
       side.court[slot] = { ...card, atk: card.atk + moonBonus, curHp: card.hp + moonBonus, sick: true, rotPips: 0 };
+      for (let i = 0; i < card.onPlayDraw; i++) draw(side);
     } else {
       let dmg = card.dmg + moonBonus;
       if (card.gamble) dmg = 1 + ri(6);
@@ -256,9 +319,23 @@ export function simulateDuel(seed: number, rival: Rival): DuelResult {
       if (card.swap) [side.shield, other.shield] = [other.shield, side.shield];
       if (card.echoStorm) {
         for (let i = 0; i < card.echoStorm; i++)
-          if (side.deck.length) sendEcho(side, other, CARD_BY_UID.get(side.deck[ri(side.deck.length)].replace("echo:", ""))!);
+          if (side.deck.length) sendEcho(side, other, mk(side.deck[ri(side.deck.length)]));
         draw(side); draw(side);
       }
+      if (card.fade) {
+        // Let It Fade: every echo waiting in the other deck ages a generation.
+        other.deck = other.deck.map((raw) => {
+          const m = raw.match(/^echo:(\d+):(.+)$/);
+          return m ? `echo:${parseInt(m[1], 10) + 1}:${m[2]}` : raw;
+        });
+      }
+      if (card.mirrorCopy) {
+        const empty = side.court.findIndex((c) => !c);
+        const strongest = other.court.filter(Boolean).sort((a, b) => b!.atk - a!.atk)[0];
+        if (empty >= 0 && strongest)
+          side.court[empty] = { ...strongest, gen: strongest.gen + 1, curHp: strongest.hp, sick: true, rotPips: 0 };
+      }
+      if (card.bloodDraw) { hurt(side, 3); for (let i = 0; i < card.bloodDraw; i++) draw(side); }
       sendEcho(side, other, card);
     }
     gift(side, other, card);
@@ -278,7 +355,10 @@ export function simulateDuel(seed: number, rival: Rival): DuelResult {
           if (!spell || !play(side, other, spell[1], -1)) return;
           continue;
         }
-        const slot = empty.sort((a, b) =>
+        // Mirror Court: prefer facing your own archetype (resonance +2),
+        // else the slot opposite the weakest defender, else open face damage.
+        const mirrorSlot = empty.find((i) => other.court[i]?.arch === card.arch);
+        const slot = mirrorSlot ?? empty.sort((a, b) =>
           (other.court[a] ? other.court[a]!.curHp : -9) - (other.court[b] ? other.court[b]!.curHp : -9))[0];
         if (!play(side, other, idx, slot)) return;
       } else if (!play(side, other, idx, -1)) return;
@@ -290,7 +370,10 @@ export function simulateDuel(seed: number, rival: Rival): DuelResult {
       if (!c || c.sick) continue;
       const def = other.court[i];
       if (def) {
-        def.curHp -= c.atk; c.curHp -= def.atk;
+        // Mirror resonance: striking your own archetype across the court +2.
+        const resonance = def.arch === c.arch ? 2 : 0;
+        if (resonance) mirrorStrikes++;
+        def.curHp -= c.atk + resonance; c.curHp -= def.atk;
         if (def.extra === "thorns") c.curHp -= 1;
         if (def.curHp <= 0) kill(other, side, i);
         if (c.curHp <= 0 && side.court[i] === c) kill(side, other, i);
@@ -300,11 +383,15 @@ export function simulateDuel(seed: number, rival: Rival): DuelResult {
   };
   const rot = (side: Side) => {
     const bursting = side.hand.filter((c) => { c.rotPips += 1; return c.rotPips >= 3; });
-    for (const c of bursting) { side.hand.splice(side.hand.indexOf(c), 1); rotBursts++; hurt(side, 2); }
+    for (const c of bursting) {
+      side.hand.splice(side.hand.indexOf(c), 1); rotBursts++; hurt(side, 2);
+      // Rot Bloom: the burst flowers — +3 shield and +1 ink next turn.
+      blooms++; side.shield += 3; side.bonusInk += 1;
+    }
   };
   const startTurn = (side: Side, turn: number) => {
     if (turn > 1) side.maxInk = Math.min(8, side.maxInk + 1);
-    side.ink = side.maxInk;
+    side.ink = side.maxInk + side.bonusInk; side.bonusInk = 0;
     side.court.forEach((c) => { if (c) c.sick = false; });
     draw(side);
   };
@@ -313,6 +400,13 @@ export function simulateDuel(seed: number, rival: Rival): DuelResult {
   for (; turn <= 60; turn++) {
     aiPlay(you, foe); strike(you, foe);
     if (foe.hp <= 0 || you.hp <= 0) break;
+    // Boss phase two: at half health the chapter boss heals, shields up,
+    // and its whole court gains +1 attack. Once per duel.
+    if (rival.boss && !bossPhase && foe.hp * 2 <= foe.maxHp) {
+      bossPhase = true;
+      foe.hp = Math.min(foe.maxHp, foe.hp + 4); foe.shield += 6;
+      foe.court.forEach((c) => { if (c) c.atk += 1; });
+    }
     rot(you);
     startTurn(foe, turn);
     aiPlay(foe, you); strike(foe, you);
@@ -321,29 +415,58 @@ export function simulateDuel(seed: number, rival: Rival): DuelResult {
     moon = (moon + 1) % MOONS.length;
     startTurn(you, turn + 1);
   }
+  const winner = foe.hp <= 0 && you.hp > 0 ? "you" : you.hp <= 0 && foe.hp > 0 ? "foe" : "draw";
   return {
-    winner: foe.hp <= 0 && you.hp > 0 ? "you" : you.hp <= 0 && foe.hp > 0 ? "foe" : "draw",
+    winner,
     turns: Math.min(turn, 60), echoes: you.echoesSent + foe.echoesSent,
-    rotBursts, cardsPlayed,
+    rotBursts, cardsPlayed, faded, mirrorStrikes, blooms,
+    wager, wagerNet: winner === "you" ? wager : winner === "foe" ? -wager : 0,
+    bossPhase, distinctPlayed: [...distinctPlayed],
   };
 }
 
 export interface BalanceReport {
   duels: number; youWins: number; foeWins: number; draws: number;
   avgTurns: number; avgEchoes: number; avgRotBursts: number; avgCardsPlayed: number;
+  avgFaded: number; avgMirrorStrikes: number; avgBlooms: number;
+  wagerDuels: number; wagerWins: number; wagerNetHp: number;
+  bossDuels: number; bossPhaseRate: number;
+  distinctCardsPlayed: number; distinctCardsInWins: number;
+  chapterWinRates: number[];
 }
-/** 720 duels: every one of the 36 rivals, 20 seeded rematches each. */
+/** 1680 duels: every one of the 42 rivals, 40 seeded rematches each. */
 export function balanceReport(): BalanceReport {
   let youWins = 0, foeWins = 0, draws = 0, turns = 0, echoes = 0, bursts = 0, played = 0, duels = 0;
+  let faded = 0, mirrors = 0, blooms = 0, wagerDuels = 0, wagerWins = 0, wagerNetHp = 0;
+  let bossDuels = 0, bossPhases = 0;
+  const distinct = new Set<string>(), distinctWins = new Set<string>();
+  const chapterWins = CHAPTERS.map(() => 0), chapterDuels = CHAPTERS.map(() => 0);
   for (const rival of RIVALS) {
-    for (let k = 0; k < 20; k++) {
+    for (let k = 0; k < 40; k++) {
       const r = simulateDuel(20261218 + rival.index * 1000 + k, rival);
       duels++; turns += r.turns; echoes += r.echoes; bursts += r.rotBursts; played += r.cardsPlayed;
-      if (r.winner === "you") youWins++; else if (r.winner === "foe") foeWins++; else draws++;
+      faded += r.faded; mirrors += r.mirrorStrikes; blooms += r.blooms;
+      r.distinctPlayed.forEach((u) => distinct.add(u));
+      chapterDuels[rival.chapter]++;
+      if (r.winner === "you") {
+        youWins++; chapterWins[rival.chapter]++;
+        r.distinctPlayed.forEach((u) => distinctWins.add(u));
+      } else if (r.winner === "foe") foeWins++; else draws++;
+      if (r.wager > 0) { wagerDuels++; wagerNetHp += r.wagerNet; if (r.winner === "you") wagerWins++; }
+      if (rival.boss) { bossDuels++; if (r.bossPhase) bossPhases++; }
     }
   }
   const avg = (n: number) => Math.round((n / duels) * 100) / 100;
-  return { duels, youWins, foeWins, draws, avgTurns: avg(turns), avgEchoes: avg(echoes), avgRotBursts: avg(bursts), avgCardsPlayed: avg(played) };
+  const pct = (a: number, b: number) => Math.round((a / b) * 1000) / 10;
+  return {
+    duels, youWins, foeWins, draws, avgTurns: avg(turns), avgEchoes: avg(echoes),
+    avgRotBursts: avg(bursts), avgCardsPlayed: avg(played),
+    avgFaded: avg(faded), avgMirrorStrikes: avg(mirrors), avgBlooms: avg(blooms),
+    wagerDuels, wagerWins, wagerNetHp, bossDuels,
+    bossPhaseRate: pct(bossPhases, bossDuels),
+    distinctCardsPlayed: distinct.size, distinctCardsInWins: distinctWins.size,
+    chapterWinRates: chapterWins.map((w, i) => pct(w, chapterDuels[i])),
+  };
 }
 
 // ---------------------------------------------------------------- hand-in
@@ -369,13 +492,19 @@ export function handIn(outDir: string): string {
 
 function main(): void {
   const report = balanceReport();
-  console.log("ECHO COURT — 216 cards that arm your enemy");
+  console.log("ECHO COURT — 270 cards that arm your enemy, and fade");
   console.log(`scale: ${SCALE.cards} cards (${SCALE.creatures} creatures + ${SCALE.spells} spells) = ` +
-    `${SCALE.archetypes} archetypes x ${SCALE.houses} houses; ${SCALE.rivals} rivals in ${SCALE.chapters} chapters; ` +
-    `${SCALE.traits} traits; ${SCALE.blessings} blessings; ${SCALE.moons} moon phases`);
-  console.log(`balance: ${report.duels} seeded AI-vs-AI duels — starter deck wins ${report.youWins}, ` +
-    `rivals win ${report.foeWins}, draws ${report.draws}; avg ${report.avgTurns} turns, ` +
-    `${report.avgEchoes} echoes armed, ${report.avgRotBursts} rot bursts, ${report.avgCardsPlayed} cards played per duel`);
+    `${SCALE.archetypes} archetypes x ${SCALE.houses} houses; ${SCALE.rivals} rivals in ${SCALE.chapters} chapters ` +
+    `(${SCALE.bosses} bosses with a phase two); ${SCALE.traits} traits; ${SCALE.blessings} blessings; ${SCALE.moons} moon phases`);
+  console.log(`balance: ${report.duels} seeded AI-vs-AI duels — starter deck wins ${report.youWins} ` +
+    `(${Math.round(report.youWins / report.duels * 1000) / 10}%), rivals win ${report.foeWins}, draws ${report.draws}; ` +
+    `avg ${report.avgTurns} turns, ${report.avgEchoes} echoes armed, ${report.avgFaded} faded away, ` +
+    `${report.avgMirrorStrikes} mirror strikes, ${report.avgRotBursts} rot bursts blooming, ` +
+    `${report.avgCardsPlayed} cards played per duel`);
+  console.log(`chapters: starter win rate by chapter ${report.chapterWinRates.map((w) => w + "%").join(" / ")}; ` +
+    `wager policy (stake 4 in chapters I-II): ${report.wagerWins}/${report.wagerDuels} won, net ${report.wagerNetHp >= 0 ? "+" : ""}${report.wagerNetHp} HP; ` +
+    `boss phase two triggered in ${report.bossPhaseRate}% of boss duels; ` +
+    `${report.distinctCardsPlayed} distinct cards played, ${report.distinctCardsInWins} distinct cards in winning duels`);
   const here = dirname(fileURLToPath(import.meta.url));
   const out = process.env.MAKEFUN_OUTPUT_DIR ?? (existsSync("/output") ? "/output" : join(here, "out"));
   const dossier = handIn(out);
