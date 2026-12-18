@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECHO COURT — 216 cards that arm your enemy</title>
+<style>
+  :root{
+    --ink:#f3e9d2; --dim:#b9a888; --gold:#e8b64c; --gold2:#ffdf8e; --blood:#e05252;
+    --panel:rgba(24,18,38,.88); --panel2:rgba(38,28,58,.92); --line:rgba(232,182,76,.45);
+    --good:#7ee2a0; --bad:#ff7b7b; --echo:#b48cff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; user-select:none;}
+  html,body{height:100%;}
+  body{
+    font-family:Georgia,'Times New Roman',serif; color:var(--ink); overflow:hidden;
+    background:
+      radial-gradient(1100px 520px at 50% -8%, #4a2f6e 0%, transparent 60%),
+      radial-gradient(800px 500px at 88% 110%, #173d4d 0%, transparent 55%),
+      radial-gradient(700px 460px at 6% 108%, #4d1f2e 0%, transparent 55%),
+      linear-gradient(180deg,#17102b 0%,#100b20 55%,#0a0716 100%);
+  }
+  body::before{ /* starfield + court arches */
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.55;
+    background-image:
+      radial-gradient(1.6px 1.6px at 12% 18%, #ffe9b0 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 32% 8%, #fff 50%, transparent 51%),
+      radial-gradient(1.8px 1.8px at 57% 14%, #ffe9b0 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 74% 6%, #fff 50%, transparent 51%),
+      radial-gradient(1.6px 1.6px at 90% 22%, #ffe9b0 50%, transparent 51%),
+      radial-gradient(1.1px 1.1px at 44% 26%, #fff 50%, transparent 51%),
+      radial-gradient(1.3px 1.3px at 22% 34%, #cfd8ff 50%, transparent 51%),
+      radial-gradient(1.1px 1.1px at 84% 38%, #fff 50%, transparent 51%);
+  }
+  body::after{ /* giant moon */
+    content:""; position:fixed; top:-150px; left:50%; transform:translateX(-50%);
+    width:340px; height:340px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle at 38% 34%, #fff6d8, #f2d488 55%, #c99b45 100%);
+    opacity:.16; box-shadow:0 0 120px 40px rgba(242,212,136,.25);
+  }
+  #app{position:relative; z-index:2; height:100vh; display:flex; flex-direction:column; padding:10px 14px 8px;}
+  /* ---------- top bar ---------- */
+  #topbar{display:flex; align-items:center; gap:14px; padding:6px 14px; background:var(--panel);
+    border:1px solid var(--line); border-radius:14px; box-shadow:0 6px 24px rgba(0,0,0,.45);}
+  #logo{font-size:25px; letter-spacing:3px; font-weight:bold; color:var(--gold2);
+    text-shadow:0 0 18px rgba(232,182,76,.55); white-space:nowrap;}
+  #logo small{display:block; font-size:9.5px; letter-spacing:2.2px; color:var(--dim); font-weight:normal;}
+  .stat{text-align:center; min-width:74px;}
+  .stat .v{font-size:19px; font-weight:bold; color:#fff;}
+  .stat .k{font-size:9px; letter-spacing:1.6px; color:var(--dim); text-transform:uppercase;}
+  .hpwrap{flex:1; min-width:120px;}
+  .hpwrap .k{font-size:9.5px; letter-spacing:1.6px; color:var(--dim); text-transform:uppercase; display:flex; justify-content:space-between;}
+  .hpbar{height:13px; border:1px solid var(--line); border-radius:7px; background:#241631; overflow:hidden; margin-top:3px;}
+  .hpfill{height:100%; transition:width .5s ease;}
+  #rivalHpFill{background:linear-gradient(90deg,#8e2f4f,#e05252,#ff9a5c);}
+  #youHpFill{background:linear-gradient(90deg,#1f7a5c,#37c98a,#a8f0c0);}
+  .btn{font-family:inherit; cursor:pointer; border:1px solid var(--line); color:var(--ink);
+    background:linear-gradient(180deg,#3d2a5e,#2a1c44); border-radius:10px; padding:8px 16px;
+    font-size:14px; letter-spacing:1px; transition:all .15s;}
+  .btn:hover{border-color:var(--gold); color:var(--gold2); transform:translateY(-1px);
+    box-shadow:0 4px 14px rgba(232,182,76,.3);}
+  .btn.big{font-size:17px; padding:12px 30px; background:linear-gradient(180deg,#8a6420,#5e4212);
+    color:#fff3d0; border-color:var(--gold);}
+  .btn:disabled{opacity:.45; cursor:default; transform:none; box-shadow:none;}
+  /* ---------- layout ---------- */
+  #main{flex:1; display:grid; grid-template-columns:218px 1fr 218px; gap:12px; margin-top:10px; min-height:0;}
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:10px 12px;
+    box-shadow:0 6px 24px rgba(0,0,0,.4); overflow:hidden;}
+  .panel h3{font-size:11px; letter-spacing:2.4px; color:var(--gold); text-transform:uppercase;
+    border-bottom:1px solid rgba(232,182,76,.3); padding-bottom:5px; margin-bottom:8px;}
+  /* rival portrait */
+  #portrait{height:132px; border-radius:12px; border:1px solid var(--line); position:relative; overflow:hidden;
+    background:radial-gradient(200px 140px at 50% 20%, #5a3d86, #241631 75%);}
+  #portrait svg{width:100%; height:100%; display:block;}
+  #rivalName{font-size:19px; font-weight:bold; color:#fff; margin-top:8px; line-height:1.15;}
+  #rivalTitle{font-size:12px; color:var(--dim); font-style:italic;}
+  #traitBox{margin-top:8px; font-size:12.5px; line-height:1.45; background:rgba(180,140,255,.12);
+    border:1px solid rgba(180,140,255,.45); border-radius:9px; padding:7px 9px;}
+  #traitBox b{color:var(--echo);}
+  #intentBox{margin-top:8px; font-size:12.5px; line-height:1.45; background:rgba(224,82,82,.12);
+    border:1px solid rgba(224,82,82,.5); border-radius:9px; padding:7px 9px;}
+  #intentBox b{color:var(--bad);}
+  .echoQueue{margin-top:8px; font-size:12px; color:var(--dim); line-height:1.5;}
+  .echoQueue b{color:var(--echo);}
+  /* battlefield */
+  #field{display:flex; flex-direction:column; gap:8px; min-height:0;}
+  .rowLabel{display:flex; justify-content:space-between; align-items:center; font-size:11px;
+    letter-spacing:2.2px; color:var(--dim); text-transform:uppercase; padding:0 4px;}
+  .rowLabel .who{color:var(--gold); font-size:12.5px;}
+  .slots{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; flex:1; min-height:0;}
+  .slot{border:2px dashed rgba(232,182,76,.28); border-radius:14px; position:relative;
+    background:radial-gradient(180px 120px at 50% 0%, rgba(90,61,134,.35), rgba(20,14,36,.55));
+    display:flex; align-items:center; justify-content:center; min-height:118px;}
+  .slot.empty::after{content:"✦"; color:rgba(232,182,76,.3); font-size:26px;}
+  .slot.targetable{border-color:var(--gold); box-shadow:0 0 0 2px rgba(232,182,76,.35), 0 0 22px rgba(232,182,76,.35); cursor:pointer;}
+  #midline{display:flex; align-items:center; gap:12px; padding:0 6px;}
+  #midline .rule{flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--line),transparent);}
+  #moonPhase{font-size:13px; color:var(--gold2); letter-spacing:1px; white-space:nowrap;
+    background:var(--panel2); border:1px solid var(--line); border-radius:20px; padding:4px 14px;}
+  #banner{position:absolute; left:50%; top:38%; transform:translate(-50%,-50%) scale(.9); z-index:40;
+    font-size:44px; letter-spacing:6px; font-weight:bold; color:var(--gold2); pointer-events:none;
+    text-shadow:0 0 30px rgba(232,182,76,.8), 0 4px 0 #5e4212; opacity:0; transition:all .25s;}
+  #banner.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
+  /* right panel */
+  #log{font-size:12px; line-height:1.5; color:var(--dim); height:148px; overflow:hidden;
+    display:flex; flex-direction:column; justify-content:flex-end;}
+  #log div b{color:var(--ink);} #log .echo{color:var(--echo);} #log .hurt{color:var(--bad);}
+  #log .heal{color:var(--good);} #log .gold{color:var(--gold2);}
+  .counts{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:4px;}
+  .countBox{background:rgba(255,255,255,.05); border:1px solid rgba(232,182,76,.25); border-radius:9px;
+    padding:6px 8px; text-align:center;}
+  .countBox .v{font-size:18px; font-weight:bold; color:#fff;}
+  .countBox .k{font-size:9px; letter-spacing:1.4px; color:var(--dim); text-transform:uppercase;}
+  #endTurn{width:100%; margin-top:10px; font-size:16px; padding:12px;}
+  #hint{font-size:11.5px; color:var(--dim); line-height:1.5; margin-top:9px;}
+  #hint b{color:var(--echo);}
+  /* ---------- cards ---------- */
+  .card{width:128px; height:170px; border-radius:12px; position:relative; flex:none; cursor:pointer;
+    border:2px solid; padding:7px 8px; color:#fff8ea; overflow:hidden;
+    box-shadow:0 8px 20px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.14);
+    transition:transform .16s ease, box-shadow .16s ease;}
+  .card::before{content:""; position:absolute; inset:0; opacity:.5; pointer-events:none;
+    background:
+      radial-gradient(90px 60px at 50% -10%, rgba(255,255,255,.5), transparent 70%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 6px, transparent 6px 12px);}
+  .card .cost{position:absolute; top:5px; left:5px; width:27px; height:27px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff3c4, #e8b64c 60%, #9a711f); color:#3a2a08;
+    font-weight:bold; font-size:16px; display:flex; align-items:center; justify-content:center;
+    border:2px solid #fff0bd; z-index:3; box-shadow:0 2px 6px rgba(0,0,0,.5);}
+  .card .houseIcon{position:absolute; top:6px; right:8px; font-size:19px; z-index:3;
+    text-shadow:0 2px 5px rgba(0,0,0,.6);}
+  .card .art{height:64px; margin:20px 2px 4px; border-radius:8px; position:relative; overflow:hidden;
+    border:1px solid rgba(255,255,255,.4); display:flex; align-items:center; justify-content:center;}
+  .card .art .glyph{font-size:42px; filter:drop-shadow(0 4px 6px rgba(0,0,0,.55)); z-index:2;}
+  .card .art::after{content:""; position:absolute; inset:0;
+    background:radial-gradient(70px 40px at 50% 110%, rgba(0,0,0,.45), transparent 70%);}
+  .card .cname{font-size:13px; font-weight:bold; line-height:1.12; text-align:center; min-height:29px;
+    text-shadow:0 2px 4px rgba(0,0,0,.6); position:relative; z-index:2;}
+  .card .ctext{font-size:10.3px; line-height:1.3; text-align:center; color:#fff3da; position:relative; z-index:2;
+    background:rgba(10,6,20,.42); border-radius:6px; padding:3px 4px; height:33px; overflow:hidden;}
+  .card .stats{position:absolute; bottom:5px; left:7px; right:7px; display:flex; justify-content:space-between;
+    font-size:16px; font-weight:bold; z-index:3; text-shadow:0 2px 4px rgba(0,0,0,.7);}
+  .card .rot{position:absolute; bottom:30px; right:7px; font-size:11px; z-index:3; letter-spacing:1px;}
+  .card.echoCard{outline:2px solid var(--echo); outline-offset:-5px;}
+  .card.echoCard::after{content:"ECHO"; position:absolute; top:36px; left:-24px; transform:rotate(-38deg);
+    background:var(--echo); color:#1c1030; font-size:9px; font-weight:bold; letter-spacing:2px;
+    padding:2px 26px; z-index:4;}
+  .card.small{width:112px; height:156px; cursor:default;}
+  .card.small .art{height:50px; margin-top:17px;} .card.small .art .glyph{font-size:33px;}
+  .card.small .cname{font-size:11.5px; min-height:26px;} .card.small .ctext{font-size:9.3px; height:27px;}
+  .card.damaged{animation:shake .35s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px) rotate(-1.5deg)}75%{transform:translateX(5px) rotate(1.5deg)}}
+  .floater{position:absolute; z-index:50; font-size:24px; font-weight:bold; pointer-events:none;
+    text-shadow:0 2px 6px #000; animation:floatUp 1.05s ease-out forwards;}
+  @keyframes floatUp{from{opacity:1; transform:translateY(0)}to{opacity:0; transform:translateY(-52px)}}
+  /* hand */
+  #handWrap{margin-top:8px; background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:8px 14px 4px; position:relative;}
+  #handLabel{position:absolute; top:-10px; left:18px; background:#241631; padding:1px 12px; border-radius:10px;
+    border:1px solid var(--line); font-size:10.5px; letter-spacing:2px; color:var(--gold); text-transform:uppercase;}
+  #hand{display:flex; justify-content:center; align-items:flex-end; min-height:178px; padding-top:6px;}
+  #hand .card{margin:0 -9px; transform-origin:50% 120%;}
+  #hand .card:hover{transform:translateY(-26px) rotate(0deg) scale(1.13) !important; z-index:30;
+    box-shadow:0 18px 34px rgba(0,0,0,.65), 0 0 26px rgba(232,182,76,.5);}
+  #hand .card.unplayable{filter:saturate(.35) brightness(.72);}
+  #hand .card.selected{transform:translateY(-30px) scale(1.1) !important; z-index:29;
+    box-shadow:0 0 0 3px var(--gold), 0 16px 30px rgba(0,0,0,.6);}
+  #rivalHand{display:flex; gap:5px; justify-content:center;}
+  .cardBack{width:34px; height:48px; border-radius:6px; border:1.5px solid var(--gold);
+    background:repeating-linear-gradient(45deg,#3d2a5e 0 5px,#2a1c44 5px 10px);
+    display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:17px;
+    box-shadow:0 4px 10px rgba(0,0,0,.5);}
+  /* ---------- overlays ---------- */
+  .overlay{position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center;
+    background:rgba(8,5,18,.72); backdrop-filter:blur(3px);}
+  .overlay.show{display:flex;}
+  .sheet{width:min(1120px,96vw); max-height:94vh; overflow:hidden; background:linear-gradient(180deg,#2b1d47,#1a1130);
+    border:2px solid var(--line); border-radius:20px; padding:26px 34px; text-align:center;
+    box-shadow:0 30px 80px rgba(0,0,0,.7);}
+  .sheet h1{font-size:47px; letter-spacing:10px; color:var(--gold2); text-shadow:0 0 34px rgba(232,182,76,.65);}
+  .sheet h2{font-size:30px; letter-spacing:4px; color:var(--gold2);}
+  .tagline{font-size:16.5px; color:var(--ink); margin-top:6px; line-height:1.5;}
+  .tagline b{color:var(--echo);} .tagline .n{color:var(--gold2); font-weight:bold;}
+  .rules{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:18px 0 6px; text-align:left;}
+  .rule{background:rgba(255,255,255,.05); border:1px solid rgba(232,182,76,.3); border-radius:12px; padding:11px 14px;
+    font-size:13.5px; line-height:1.5; color:var(--dim);}
+  .rule b{display:block; color:var(--gold2); font-size:14.5px; margin-bottom:3px; letter-spacing:.5px;}
+  .rule .echo{color:var(--echo); font-weight:bold;}
+  #chapterMap{display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin:16px 0 4px;}
+  .chapter{background:rgba(255,255,255,.04); border:1px solid rgba(232,182,76,.28); border-radius:12px; padding:9px 6px;}
+  .chapter .cn{font-size:11px; letter-spacing:1.6px; color:var(--gold); text-transform:uppercase;}
+  .chapter .dots{display:flex; justify-content:center; gap:5px; margin-top:7px;}
+  .dot{width:17px; height:17px; border-radius:50%; border:1.5px solid var(--line); font-size:10px;
+    display:flex; align-items:center; justify-content:center; color:var(--dim); background:#241631;}
+  .dot.done{background:linear-gradient(180deg,#8a6420,#5e4212); color:#fff3d0; border-color:var(--gold);}
+  .dot.now{box-shadow:0 0 0 2px var(--gold), 0 0 14px rgba(232,182,76,.8); color:#fff;}
+  .menuBtns{display:flex; gap:14px; justify-content:center; margin-top:18px;}
+  #menuStrip{display:flex; justify-content:center; margin-top:16px;}
+  #menuStrip .card{margin:0 -16px; width:100px; height:126px; transform:rotate(var(--r)) translateY(var(--y));}
+  .draftRow{display:flex; gap:22px; justify-content:center; margin:20px 0 8px;}
+  .draftRow .card{width:168px; height:234px;}
+  .draftRow .card:hover{transform:translateY(-12px) scale(1.06); box-shadow:0 22px 40px rgba(0,0,0,.7),0 0 30px rgba(232,182,76,.6);}
+  .draftRow .card .art{height:88px;} .draftRow .card .art .glyph{font-size:56px;}
+  .draftRow .card .cname{font-size:16px;} .draftRow .card .ctext{font-size:12px; min-height:52px;}
+  #codexGrid{display:grid; grid-template-columns:repeat(12,1fr); gap:7px; margin-top:16px;}
+  .miniCard{border:1.5px solid; border-radius:8px; padding:4px 3px 3px; color:#fff8ea; height:59px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);}
+  .miniCard .g{font-size:18px; line-height:1;}
+  .miniCard .nm{font-size:8.6px; font-weight:bold; line-height:1.15; text-align:center;}
+  .miniCard .st{font-size:9px; color:var(--gold2);}
+  .bigStats{display:flex; gap:26px; justify-content:center; margin:16px 0 4px;}
+  .bigStats .bs .v{font-size:34px; font-weight:bold; color:#fff;}
+  .bigStats .bs .k{font-size:10px; letter-spacing:2px; color:var(--dim); text-transform:uppercase;}
+  @media (max-width:900px){ #main{grid-template-columns:170px 1fr 170px;} .card{width:104px;height:150px;} }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div id="logo">ECHO COURT<small>216 CARDS · 36 RIVALS · 6 CHAPTERS</small></div>
+    <div class="hpwrap">
+      <div class="k"><span id="rivalHpName">Rival</span><span id="rivalHpNum"></span></div>
+      <div class="hpbar"><div class="hpfill" id="rivalHpFill"></div></div>
+    </div>
+    <div class="stat"><div class="v" id="turnNum">1</div><div class="k">Turn</div></div>
+    <div class="stat"><div class="v" id="inkNum">◆◆◆</div><div class="k">Ink</div></div>
+    <div class="stat"><div class="v" id="shieldNum">0</div><div class="k">Shield</div></div>
+    <div class="hpwrap">
+      <div class="k"><span>You, the Echo-Thief</span><span id="youHpNum"></span></div>
+      <div class="hpbar"><div class="hpfill" id="youHpFill"></div></div>
+    </div>
+    <button class="btn" id="codexBtn">Codex 216</button>
+    <button class="btn" id="menuBtn">Court</button>
+  </div>
+
+  <div id="main">
+    <div class="panel" id="leftPanel">
+      <h3 id="chapterLabel">Chapter I</h3>
+      <div id="portrait"></div>
+      <div id="rivalName">—</div>
+      <div id="rivalTitle">—</div>
+      <div id="traitBox"></div>
+      <div id="intentBox"></div>
+      <div class="echoQueue" id="echoQueue"></div>
+    </div>
+
+    <div id="field">
+      <div class="rowLabel"><span class="who" id="rivalRowLabel">Rival's court</span><span id="rivalHand"></span></div>
+      <div class="slots" id="rivalSlots"></div>
+      <div id="midline"><div class="rule"></div><div id="moonPhase">🌕 Full Moon</div><div class="rule"></div></div>
+      <div class="slots" id="youSlots"></div>
+      <div class="rowLabel"><span class="who">Your court — creatures strike the slot opposite, or the rival</span><span id="courtNote"></span></div>
+    </div>
+
+    <div class="panel" id="rightPanel">
+      <h3>Court Record</h3>
+      <div id="log"></div>
+      <div class="counts">
+        <div class="countBox"><div class="v" id="deckCount">0</div><div class="k">Your deck</div></div>
+        <div class="countBox"><div class="v" id="echoCount">0</div><div class="k">Echoes armed</div></div>
+        <div class="countBox"><div class="v" id="rivalDeckCount">0</div><div class="k">Rival deck</div></div>
+        <div class="countBox"><div class="v" id="winsCount">0</div><div class="k">Duels won</div></div>
+      </div>
+      <button class="btn big" id="endTurn">End Turn ⚔ Strike</button>
+      <div id="hint">Click a card, then a glowing slot. <b>Every card you play echoes into the rival's deck</b> — and theirs into yours, returning with <b>+1 attack interest</b>. Cards left in hand <b>rot</b>: at 3 🍂 they burst for 2 damage to you.</div>
+    </div>
+  </div>
+
+  <div id="handWrap">
+    <div id="handLabel">Your hand — play it, or watch it rot</div>
+    <div id="hand"></div>
+  </div>
+</div>
+<div id="banner"></div>
+
+<div class="overlay" id="menuOverlay"><div class="sheet">
+  <h1>ECHO COURT</h1>
+  <div class="tagline">A duel of <span class="n">216 cards</span> across <span class="n">9 houses</span> and <span class="n">6 chapters</span> against <span class="n">36 rivals</span> —<br>
+  where <b>every card you play is copied into your enemy's deck</b>, and comes back to hunt you.</div>
+  <div class="rules">
+    <div class="rule"><b>🔮 The Echo Law</b>Cast a spell or lose a creature and an <span class="echo">Echo copy</span> shuffles into the rival's deck. Their cards echo into yours. Your best card is a loan — it returns with interest: <span class="echo">+1 attack</span>, wearing an ECHO ribbon.</div>
+    <div class="rule"><b>🍂 The Rot</b>Cards unplayed in hand gain a rot pip each turn. At 3 pips a card <span class="echo">bursts</span> for 2 damage to its holder. Hoarding is a slow suicide; tempo is survival.</div>
+    <div class="rule"><b>🌕 The Turning Moon</b>Eight moon phases rotate every turn, blessing one house with +1 power. Time your Ember moths for the Ember moon — or feed the rival a card whose moon has passed.</div>
+  </div>
+  <div id="chapterMap"></div>
+  <div class="menuBtns">
+    <button class="btn big" id="startBtn">⚔ Enter the Court</button>
+    <button class="btn" id="menuCodexBtn">Browse all 216 cards</button>
+    <button class="btn" id="resetBtn">New campaign</button>
+  </div>
+  <div id="menuStrip"></div>
+</div></div>
+
+<div class="overlay" id="draftOverlay"><div class="sheet">
+  <h2 id="draftTitle">🏆 Rival defeated — claim a card</h2>
+  <div class="tagline" id="draftText">Choose one card for your deck. Remember: whatever you win with, the next rival inherits.</div>
+  <div class="draftRow" id="draftRow"></div>
+  <div class="tagline" id="draftBlessing" style="font-size:14px;color:var(--dim)"></div>
+</div></div>
+
+<div class="overlay" id="codexOverlay"><div class="sheet">
+  <h2>📜 The Codex — all 216 cards</h2>
+  <div class="tagline" style="font-size:14px">24 archetypes × 9 houses. Every house bends the same card a different way.</div>
+  <div id="codexGrid"></div>
+  <div class="menuBtns"><button class="btn big" id="codexClose">Back to the duel</button></div>
+</div></div>
+
+<div class="overlay" id="endOverlay"><div class="sheet">
+  <h2 id="endTitle">Victory</h2>
+  <div class="tagline" id="endText"></div>
+  <div class="bigStats" id="endStats"></div>
+  <div class="menuBtns"><button class="btn big" id="endBtn">Continue</button></div>
+</div></div>
+<script>
+"use strict";
+/* ================= ECHO COURT =================
+   The Echo Law: every card you play is copied into your enemy's deck.
+   24 archetypes x 9 houses = 216 distinct cards. 36 rivals, 6 chapters,
+   18 rival traits, 18 blessings, 8 moon phases, and the Rot.          */
+
+// ---------- deterministic RNG (seeded; ?seed= for reproducible duels) ----------
+const params = new URLSearchParams(location.search);
+let _s = (parseInt(params.get("seed") || "20261218", 10) >>> 0) || 1;
+function rng(){ _s |= 0; _s = _s + 0x6D2B79F5 | 0; let t = Math.imul(_s ^ _s >>> 15, 1 | _s);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+function ri(n){ return Math.floor(rng() * n); }
+function pick(a){ return a[ri(a.length)]; }
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = ri(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// ---------- the 9 houses ----------
+const HOUSES = [
+  { id:"ember", name:"Ember", icon:"🔥", c1:"#7a1f12", c2:"#c1441e", edge:"#ff9a5c", gift:"+1 attack",            atk:1,  hp:0,  extra:"" },
+  { id:"tide",  name:"Tide",  icon:"🌊", c1:"#0e3a5c", c2:"#1b6ca8", edge:"#6fd3ff", gift:"draw a card",          atk:0,  hp:0,  extra:"draw" },
+  { id:"thorn", name:"Thorn", icon:"🌹", c1:"#3d1030", c2:"#7c1d4e", edge:"#ff7bb0", gift:"reflects 1 damage",    atk:0,  hp:1,  extra:"thorns" },
+  { id:"moon",  name:"Moon",  icon:"🌙", c1:"#2c2a5e", c2:"#5650a8", edge:"#c9c2ff", gift:"+3 shield to you",     atk:0,  hp:0,  extra:"shield" },
+  { id:"grave", name:"Grave", icon:"💀", c1:"#1d2b1e", c2:"#3d5c3a", edge:"#a8e063", gift:"echo strikes harder",  atk:1,  hp:0,  extra:"graveEcho" },
+  { id:"glass", name:"Glass", icon:"💎", c1:"#0f4a4a", c2:"#1e8a8a", edge:"#8ef2e2", gift:"+2 attack, −1 health", atk:2,  hp:-1, extra:"" },
+  { id:"honey", name:"Honey", icon:"🍯", c1:"#6e4a0e", c2:"#b8860b", edge:"#ffd76e", gift:"heal 2",               atk:0,  hp:1,  extra:"heal" },
+  { id:"iron",  name:"Iron",  icon:"⚙️", c1:"#333a45", c2:"#5a6675", edge:"#c8d4e2", gift:"+3 health",            atk:0,  hp:3,  extra:"" },
+  { id:"storm", name:"Storm", icon:"⚡", c1:"#3a2a6e", c2:"#6a3df0", edge:"#d0a8ff", gift:"1 damage to a random foe", atk:0, hp:0, extra:"zap" },
+];
+
+// ---------- the 24 archetypes (14 creatures, 10 spells) ----------
+const ARCHETYPES = [
+  { id:"moth",    name:"Lantern Moth",   glyph:"🦋", kind:"creature", cost:1, atk:2, hp:1, text:"A moth that carries other people's light." },
+  { id:"squire",  name:"Teacup Squire",  glyph:"🍵", kind:"creature", cost:1, atk:1, hp:3, text:"Sworn to defend the last warm cup." },
+  { id:"fox",     name:"Clockwork Fox",  glyph:"🦊", kind:"creature", cost:2, atk:3, hp:2, text:"Wound up at dawn; bites by noon." },
+  { id:"owl",     name:"Ledger Owl",     glyph:"🦉", kind:"creature", cost:2, atk:2, hp:3, text:"It has read your deck. All of it." },
+  { id:"knight",  name:"Paper Knight",   glyph:"♞",  kind:"creature", cost:3, atk:4, hp:3, text:"Folded from a surrender letter." },
+  { id:"witch",   name:"Salt Witch",     glyph:"🧙", kind:"creature", cost:3, atk:3, hp:4, text:"She seasons every curse twice." },
+  { id:"golem",   name:"Bookshelf Golem",glyph:"📚", kind:"creature", cost:4, atk:3, hp:7, text:"Every spine is a rib. Every rib, a chapter." },
+  { id:"serpent", name:"Ink Serpent",    glyph:"🐍", kind:"creature", cost:4, atk:5, hp:3, text:"It swims in the margins of your hand." },
+  { id:"duelist", name:"Mirror Duelist", glyph:"🪞", kind:"creature", cost:3, atk:3, hp:3, text:"Fights whoever you were last turn." },
+  { id:"bard",    name:"Funeral Bard",   glyph:"🎻", kind:"creature", cost:2, atk:2, hp:2, text:"His encore is always for the fallen." },
+  { id:"turtle",  name:"Fortress Turtle",glyph:"🐢", kind:"creature", cost:5, atk:2, hp:10,text:"A city that learned to walk away." },
+  { id:"phoenix", name:"Ash Phoenix",    glyph:"🐦‍🔥",kind:"creature", cost:6, atk:7, hp:5, text:"It remembers every fire it died in." },
+  { id:"judge",   name:"The Ninth Judge",glyph:"⚖️", kind:"creature", cost:7, atk:8, hp:8, text:"The court rises. The court always rises." },
+  { id:"cat",     name:"Thief of Bells", glyph:"🐈‍⬛",kind:"creature", cost:2, atk:4, hp:1, text:"Nine lives, all of them stolen." },
+  { id:"bolt",    name:"Borrowed Lightning", glyph:"🌩️", kind:"spell", cost:2, dmg:3, text:"Deal 3 damage to the rival. It will be returned." },
+  { id:"feast",   name:"Midnight Feast", glyph:"🍰", kind:"spell", cost:2, heal:5, text:"Heal 5. Someone else pays the bill later." },
+  { id:"wall",    name:"Wall of Names",  glyph:"🧱", kind:"spell", cost:1, shield:6, text:"Gain 6 shield, bricked from old signatures." },
+  { id:"steal",   name:"Pickpocket Psalm",glyph:"🕊️",kind:"spell", cost:2, draw:2, text:"Draw 2 cards. The psalm takes a verse back." },
+  { id:"curse",   name:"Rot Blessing",   glyph:"🍂", kind:"spell", cost:2, rot:2, text:"Every card in the rival's hand gains 2 rot." },
+  { id:"purge",   name:"Court Adjourned",glyph:"🔔", kind:"spell", cost:4, dmgAll:3, text:"Deal 3 damage to every rival creature." },
+  { id:"gamble",  name:"Loaded Dice",    glyph:"🎲", kind:"spell", cost:1, gamble:true, text:"Deal 1–6 damage to the rival. The dice remember." },
+  { id:"swap",    name:"Trade Faces",    glyph:"🎭", kind:"spell", cost:3, swap:true, text:"Swap your shield with the rival's. Masks off." },
+  { id:"echo2",   name:"Double Echo",    glyph:"🔮", kind:"spell", cost:3, echoStorm:2, text:"Two random cards from your deck echo into the rival's — then draw 2." },
+  { id:"verdict", name:"Final Verdict",  glyph:"📜", kind:"spell", cost:6, dmg:9, text:"Deal 9 damage to the rival. No appeal. (It echoes.)" },
+];
+
+// 216 distinct cards: every archetype bent by every house.
+const ALL_CARDS = [];
+for (const a of ARCHETYPES) for (const h of HOUSES){
+  ALL_CARDS.push({
+    uid: a.id + "-" + h.id, arch: a.id, house: h.id,
+    name: h.name + " " + a.name, glyph: a.glyph, kind: a.kind,
+    cost: a.cost, atk: (a.atk || 0) + h.atk, hp: Math.max(1, (a.hp || 0) + h.hp),
+    dmg: a.dmg || 0, heal: a.heal || 0, shield: a.shield || 0, draw: a.draw || 0,
+    rot: a.rot || 0, dmgAll: a.dmgAll || 0, gamble: !!a.gamble, swap: !!a.swap,
+    echoStorm: a.echoStorm || 0, extra: h.extra,
+    text: a.text + " House gift: " + h.gift + ".",
+  });
+}
+const CARD_BY_UID = Object.fromEntries(ALL_CARDS.map(c => [c.uid, c]));
+const HOUSE_BY_ID = Object.fromEntries(HOUSES.map(h => [h.id, h]));
+
+// ---------- 8 moon phases ----------
+const MOONS = [
+  { icon:"🌑", name:"New Moon",      house:"grave" }, { icon:"🌒", name:"Waxing Crescent", house:"tide" },
+  { icon:"🌓", name:"First Quarter", house:"storm" }, { icon:"🌔", name:"Waxing Gibbous",  house:"honey" },
+  { icon:"🌕", name:"Full Moon",     house:"moon"  }, { icon:"🌖", name:"Waning Gibbous",  house:"ember" },
+  { icon:"🌗", name:"Last Quarter",  house:"glass" }, { icon:"🌘", name:"Waning Crescent", house:"thorn" },
+];
+
+// ---------- 18 rival traits ----------
+const TRAITS = [
+  { id:"greedy",   name:"Greedy Echo",    text:"Echoes entering their deck cost 1 less." },
+  { id:"armored",  name:"Iron Petticoat", text:"Starts with 8 shield." },
+  { id:"vampiric", name:"Tea Vampire",    text:"Heals 1 whenever their creature strikes you." },
+  { id:"rotter",   name:"Rot Farmer",     text:"Your hand rots 1 extra pip every other turn." },
+  { id:"thief",    name:"Ink Thief",      text:"Steals 1 of your ink on turn 3." },
+  { id:"mirror",   name:"Mirror Skin",    text:"Reflects the first spell damage each duel." },
+  { id:"hoarder",  name:"Card Hoarder",   text:"Draws an extra card each turn — and rots for it." },
+  { id:"berserk",  name:"Polite Berserk", text:"Their creatures gain +1 attack below half health." },
+  { id:"gardener", name:"Thorn Gardener", text:"Their creatures all have thorns." },
+  { id:"banker",   name:"Echo Banker",    text:"Gains 2 shield whenever an echo enters their deck." },
+  { id:"gambler",  name:"Loaded Host",    text:"Their Loaded Dice always roll 5 or 6." },
+  { id:"widow",    name:"The Widow's Tax",text:"You start the duel with 3 less health." },
+  { id:"choir",    name:"Choir of Bells", text:"Their spells also heal them 1." },
+  { id:"duelist",  name:"Second Duelist", text:"Starts with a Mirror Duelist already in court." },
+  { id:"frost",    name:"Frost Etiquette",text:"Your creatures strike for 1 less on odd turns." },
+  { id:"feast",    name:"Endless Feast",  text:"Heals 2 at the start of their turn." },
+  { id:"judge",    name:"Friend of Judges",text:"Their Ninth Judge costs 3 less." },
+  { id:"last",     name:"The Last Echo",  text:"Every echo you send returns twice. Yes, twice." },
+];
+
+// ---------- 18 blessings (draft rewards) ----------
+const BLESSINGS = [
+  "Blessing of Embers: your Ember cards +1 attack this campaign.",
+  "Blessing of Tides: draw an extra card on turn 1 of each duel.",
+  "Blessing of Thorns: your creatures reflect 1 damage.",
+  "Blessing of the Moon: start each duel with 5 shield.",
+  "Blessing of Graves: your echoes enter the rival deck already rotted.",
+  "Blessing of Glass: your Glass cards cost 1 less.",
+  "Blessing of Honey: heal 3 after every duel you win.",
+  "Blessing of Iron: +4 maximum health.",
+  "Blessing of Storms: 1 damage to the rival whenever you play a spell.",
+  "Blessing of Ink: +1 ink on turn 1 of each duel.",
+  "Blessing of Bells: your hand rots half as fast.",
+  "Blessing of Mirrors: the first echo each duel is free — it does not return.",
+  "Blessing of Ledgers: see the rival's hand size and intent, always.",
+  "Blessing of Feasts: your healing cards heal 2 more.",
+  "Blessing of Dice: your Loaded Dice never roll below 3.",
+  "Blessing of Judges: your Final Verdict costs 2 less.",
+  "Blessing of Cats: your first creature each duel costs 0.",
+  "Blessing of the Court: +1 shield whenever an echo arms the rival.",
+];
+
+// ---------- 6 chapters x 6 rivals = 36 ----------
+const CHAPTERS = [
+  { name:"The Foyer of Small Debts", hue:265 },
+  { name:"The Greenhouse of Thorns", hue:140 },
+  { name:"The Flooded Archive",      hue:205 },
+  { name:"The Kitchen of Storms",    hue:32  },
+  { name:"The Chapel of Mirrors",    hue:320 },
+  { name:"The Ninth Court Itself",   hue:48  },
+];
+const RIVAL_NAMES = [
+  ["Pippa Ledger","collector of unpaid compliments"],["Old Bram Teacup","he counts every sip you owe"],
+  ["Sister Vex","she rings a bell for every lie"],["The Doorman","no one leaves owing nothing"],
+  ["Madame Rot","her garden is your hand"],["Captain Ink","he sails the margins"],
+  ["Thornmother Ada","every rose here is armed"],["The Gardener's Ghost","still pruning, still furious"],
+  ["Lord Bramble","his crown is a hedge maze"],["Vera Venom","perfumer of poisons"],["The Beekeeper","his bees read minds"],
+  ["Widow Wisteria","she married the whole greenhouse"],
+  ["Archivist Fen","he files people under 'drowned'"],["The Tide Librarian","shhh. the water is reading"],
+  ["Professor Brine","tenured in sinking"],["Mama Monsoon","she brings her own weather"],
+  ["The Sunken Judge","his gavel is an anchor"],["Eel-Eyed Ezra","he slips every verdict"],
+  ["Chef Tempest","his soup has a forecast"],["Grandma Lightning","she knits thunder"],
+  ["The Oven Saint","patron of burnt offerings"],["Sir Sizzle","duelist of the breakfast table"],
+  ["Madame Monsoon Jr.","heir to the storm kitchen"],["The Last Waiter","your bill has arrived"],
+  ["Mirror-Mother","she is you, but earlier"],["The Glass Cardinal","transparent, therefore holy"],
+  ["Duchess Double","both of her are watching"],["Saint Reflection","pray, and she prays back"],
+  ["The Twin Thief","he steals the other one"],["Bishop Backwards","his sermons run in reverse"],
+  ["The First Echo","the card that started it all"],["Queen of Returned Things","nothing given is gone"],
+  ["The Ninth Judge","the court rises"],["Herald of Rot","he announces your decay"],
+  ["The Moon's Landlord","rent is due in echoes"],["YOU, FROM LAST TURN","the final rival is your own echo"],
+];
+const RIVALS = RIVAL_NAMES.map(([name, title], i) => ({
+  index: i, name, title, chapter: Math.floor(i / 6),
+  hp: 22 + Math.floor(i / 6) * 6 + (i % 6) * 2,
+  trait: TRAITS[i % TRAITS.length],
+  houseBias: HOUSES[i % HOUSES.length].id,
+  seed: 7000 + i * 131,
+}));
+</script>
+<script>
+"use strict";
+// ---------- campaign + duel state ----------
+const SAVE_KEY = "echo-court-campaign-v1";
+let campaign = loadCampaign();
+function loadCampaign(){
+  try { const c = JSON.parse(localStorage.getItem(SAVE_KEY)); if (c && c.deck) return c; } catch(e){}
+  return { rivalIndex: 0, wins: 0, deck: starterDeck(), blessings: [], maxHp: 30 };
+}
+function saveCampaign(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(campaign)); } catch(e){} }
+function starterDeck(){
+  // 18 cards: a tour of the houses, built to teach the Echo Law the hard way.
+  return ["moth-ember","moth-tide","squire-iron","squire-honey","fox-storm","owl-moon",
+          "knight-glass","witch-thorn","bard-honey","cat-grave","bolt-ember","wall-moon",
+          "feast-honey","steal-tide","curse-grave","duelist-moon","serpent-glass","gamble-storm"];
+}
+function rivalDeck(rival){
+  // 18 cards biased to the rival's house, growing teethier each chapter.
+  const pool = ALL_CARDS.filter(c => c.cost <= 2 + rival.chapter + 2);
+  const deck = [];
+  while (deck.length < 18){
+    const c = rng() < 0.45 ? pick(pool.filter(x => x.house === rival.houseBias)) : pick(pool);
+    if (deck.filter(x => x === c.uid).length < 2) deck.push(c.uid);
+  }
+  return deck;
+}
+
+let S = null; // duel state
+function newDuel(rivalIndex){
+  const rival = RIVALS[Math.min(rivalIndex, RIVALS.length - 1)];
+  S = {
+    rival, turn: 1, phase: "you", over: false, selected: -1, busy: false,
+    you:   { hp: campaign.maxHp, maxHp: campaign.maxHp, shield: 0, ink: 3, maxInk: 3,
+             deck: shuffle(campaign.deck.slice()), hand: [], court: [null,null,null,null], echoesSent: 0 },
+    foe:   { hp: rival.hp, maxHp: rival.hp, shield: 0, ink: 3, maxInk: 3,
+             deck: shuffle(rivalDeck(rival)), hand: [], court: [null,null,null,null], echoesSent: 0 },
+    log: [], moon: ri(MOONS.length), mirrorUsed: false, inkStolen: false,
+  };
+  if (rival.trait.id === "armored") S.foe.shield = 8;
+  if (rival.trait.id === "widow") S.you.hp -= 3;
+  if (campaign.blessings.some(b => b.includes("Moon"))) S.you.shield += 5;
+  if (rival.trait.id === "duelist") placeCreature(S.foe, makeInstance("duelist-moon", false), 1);
+  for (let i = 0; i < 5; i++){ drawCard(S.you); drawCard(S.foe); }
+  if (campaign.blessings.some(b => b.includes("Tides"))) drawCard(S.you);
+  log(`⚔ Duel ${rivalIndex + 1} of 36 — <b>${rival.name}</b>, ${rival.title}.`);
+  log(`Trait: <span class="echo">${rival.trait.name}</span> — ${rival.trait.text}`);
+  log(`The Echo Law is in force: <span class="echo">every card played arms the other deck.</span>`);
+  render();
+}
+function makeInstance(uid, isEcho){
+  const base = CARD_BY_UID[uid];
+  return { ...base, rotPips: 0, echo: !!isEcho, curHp: base.hp, sick: true, id: Math.random().toString(36).slice(2, 8) };
+}
+function drawCard(side){
+  if (!side.deck.length){ side.hp -= 1; return null; } // decking out bleeds
+  const raw = side.deck.pop();
+  const isEcho = raw.startsWith("echo:");
+  const inst = makeInstance(isEcho ? raw.slice(5) : raw, isEcho);
+  if (isEcho && inst.kind === "creature") inst.atk += 1; // echoes return with interest
+  side.hand.push(inst); return inst;
+}
+function log(html){ S.log.push(html); if (S.log.length > 40) S.log.shift(); }
+function banner(text){ const b = document.getElementById("banner"); b.textContent = text;
+  b.classList.add("show"); setTimeout(() => b.classList.remove("show"), 1100); }
+function floater(el, text, color){
+  if (!el) return; const r = el.getBoundingClientRect(); const f = document.createElement("div");
+  f.className = "floater"; f.textContent = text; f.style.color = color;
+  f.style.left = (r.left + r.width / 2 - 14) + "px"; f.style.top = (r.top + 8) + "px";
+  document.body.appendChild(f); setTimeout(() => f.remove(), 1100);
+}
+function beep(freq, dur){ try {
+  const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
+  const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = freq; o.type = "triangle";
+  g.gain.setValueAtTime(0.06, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+  o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
+} catch(e){} }
+
+// THE ECHO LAW — the heart of the game.
+function sendEcho(fromSide, toSide, card, who){
+  const copies = (S.rival.trait.id === "last" && who === "you") ? 2 : 1;
+  for (let i = 0; i < copies; i++){
+    const pos = ri(toSide.deck.length + 1);
+    toSide.deck.splice(pos, 0, "echo:" + card.uid);
+  }
+  fromSide.echoesSent += copies;
+  if (who === "you" && S.rival.trait.id === "banker") S.foe.shield += 2;
+  if (who === "foe" && campaign.blessings.some(b => b.includes("Court"))) S.you.shield += 1;
+  log(`<span class="echo">🔮 Echo:</span> <b>${card.name}</b> shuffles into ${who === "you" ? "the rival's" : "your"} deck${copies > 1 ? " — twice!" : ""}.`);
+}
+function damageHero(side, n, who){
+  const blocked = Math.min(side.shield, n); side.shield -= blocked; side.hp -= (n - blocked);
+  if (n > 0) log(`<span class="hurt">💥 ${who === "you" ? "You take" : "Rival takes"} ${n - blocked} damage</span>${blocked ? ` (${blocked} shielded)` : ""}.`);
+  checkEnd();
+}
+function healHero(side, n, who){ side.hp = Math.min(side.maxHp, side.hp + n);
+  log(`<span class="heal">✚ ${who === "you" ? "You heal" : "Rival heals"} ${n}.</span>`); }
+function placeCreature(side, inst, slot){
+  inst.sick = true; inst.curHp = inst.hp; side.court[slot] = inst;
+}
+function killCreature(side, slot, ownerWho){
+  const c = side.court[slot]; if (!c) return;
+  side.court[slot] = null;
+  log(`☠ <b>${c.name}</b> falls.`);
+  // A fallen creature echoes into the OTHER deck — death is also a loan.
+  sendEcho(side, ownerWho === "you" ? S.foe : S.you, c, ownerWho);
+}
+function houseGift(side, foeSide, card, who){
+  switch (card.extra){
+    case "draw": drawCard(side); log(`🌊 Tide gift: ${who === "you" ? "you draw" : "rival draws"} a card.`); break;
+    case "shield": side.shield += 3; log(`🌙 Moon gift: +3 shield.`); break;
+    case "heal": healHero(side, 2, who); break;
+    case "zap": { const targets = foeSide.court.map((c, i) => c ? i : -1).filter(i => i >= 0);
+      if (targets.length){ const i = pick(targets); foeSide.court[i].curHp -= 1;
+        log(`⚡ Storm gift: 1 damage to <b>${foeSide.court[i].name}</b>.`);
+        if (foeSide.court[i].curHp <= 0) killCreature(foeSide, i, who === "you" ? "foe" : "you");
+      } else damageHero(foeSide, 1, who === "you" ? "foe" : "you"); break; }
+  }
+}
+function playCard(side, foeSide, handIndex, slot, who){
+  const card = side.hand[handIndex];
+  if (!card || card.cost > side.ink) return false;
+  if (card.kind === "creature" && (slot < 0 || side.court[slot])) return false;
+  side.ink -= card.cost; side.hand.splice(handIndex, 1);
+  const moonBonus = MOONS[S.moon].house === card.house ? 1 : 0;
+  if (card.kind === "creature"){
+    const inst = { ...card, curHp: card.hp + moonBonus, atk: card.atk + moonBonus, sick: true };
+    placeCreature(side, inst, slot);
+    log(`${who === "you" ? "🂡 You summon" : "🂠 Rival summons"} <b>${card.name}</b> (${inst.atk}/${inst.curHp})${moonBonus ? " 🌕 moon-blessed" : ""}.`);
+    beep(who === "you" ? 520 : 330, 0.14);
+  } else {
+    log(`${who === "you" ? "✨ You cast" : "✨ Rival casts"} <b>${card.name}</b>.`);
+    beep(who === "you" ? 760 : 440, 0.18);
+    let dmg = card.dmg + moonBonus;
+    if (card.gamble){ dmg = S.rival.trait.id === "gambler" && who === "foe" ? 5 + ri(2)
+      : (campaign.blessings.some(b => b.includes("Dice")) && who === "you" ? 3 + ri(4) : 1 + ri(6));
+      log(`🎲 The dice land on <b>${dmg}</b>.`); }
+    if (dmg > 0){
+      if (who === "you" && S.rival.trait.id === "mirror" && !S.mirrorUsed){
+        S.mirrorUsed = true; log(`🪞 Mirror Skin reflects it back!`); damageHero(S.you, dmg, "you");
+      } else damageHero(foeSide, dmg, who === "you" ? "foe" : "you");
+    }
+    if (card.heal) healHero(side, card.heal + (who === "you" && campaign.blessings.some(b => b.includes("Feasts")) ? 2 : 0), who);
+    if (card.shield){ side.shield += card.shield; log(`🧱 +${card.shield} shield.`); }
+    if (card.draw) for (let i = 0; i < card.draw; i++) drawCard(side);
+    if (card.rot){ foeSide.hand.forEach(c => c.rotPips += card.rot);
+      log(`🍂 Rot Blessing: the ${who === "you" ? "rival's" : "your"} whole hand festers (+${card.rot} rot).`); }
+    if (card.dmgAll){ foeSide.court.forEach((c, i) => { if (c) c.curHp -= card.dmgAll; });
+      log(`🔔 Court Adjourned: ${card.dmgAll} damage to every enemy creature.`);
+      foeSide.court.forEach((c, i) => { if (c && c.curHp <= 0) killCreature(foeSide, i, who === "you" ? "foe" : "you"); }); }
+    if (card.swap){ [side.shield, foeSide.shield] = [foeSide.shield, side.shield];
+      log(`🎭 Trade Faces: shields swapped (${side.shield} ↔ ${foeSide.shield}).`); }
+    if (card.echoStorm){ for (let i = 0; i < card.echoStorm; i++)
+        if (side.deck.length) sendEcho(side, foeSide, CARD_BY_UID[side.deck[ri(side.deck.length)].replace("echo:", "")], who);
+      drawCard(side); drawCard(side); }
+    if (who === "foe" && S.rival.trait.id === "choir") healHero(S.foe, 1, "foe");
+    if (who === "you" && campaign.blessings.some(b => b.includes("Storms"))) damageHero(S.foe, 1, "foe");
+    sendEcho(side, foeSide, card, who); // spells echo the moment they are cast
+  }
+  houseGift(side, foeSide, card, who);
+  checkEnd(); return true;
+}
+function strikePhase(side, foeSide, who){
+  for (let i = 0; i < 4; i++){
+    const c = side.court[i]; if (!c || c.sick) continue;
+    let atk = c.atk;
+    if (who === "foe" && S.rival.trait.id === "berserk" && S.foe.hp * 2 < S.foe.maxHp) atk += 1;
+    if (who === "you" && S.rival.trait.id === "frost" && S.turn % 2 === 1) atk = Math.max(0, atk - 1);
+    const defender = foeSide.court[i];
+    if (defender){
+      defender.curHp -= atk; c.curHp -= defender.atk;
+      log(`⚔ <b>${c.name}</b> hits <b>${defender.name}</b> for ${atk} (takes ${defender.atk} back).`);
+      const thorns = defender.extra === "thorns" || (who === "you" && S.rival.trait.id === "gardener");
+      if (thorns) c.curHp -= 1;
+      if (defender.curHp <= 0) killCreature(foeSide, i, who === "you" ? "foe" : "you");
+      if (c.curHp <= 0 && side.court[i] === c) killCreature(side, i, who);
+    } else {
+      damageHero(foeSide, atk, who === "you" ? "foe" : "you");
+      if (who === "foe" && S.rival.trait.id === "vampiric") healHero(S.foe, 1, "foe");
+    }
+    if (S.over) return;
+  }
+}
+function rotPhase(side, who){
+  const bursting = [];
+  side.hand.forEach(c => { c.rotPips += 1; if (c.rotPips >= 3) bursting.push(c); });
+  for (const c of bursting){
+    side.hand.splice(side.hand.indexOf(c), 1);
+    log(`🍂 <b>${c.name}</b> bursts with rot — ${who === "you" ? "you take" : "rival takes"} 2 damage!`);
+    damageHero(side, 2, who);
+  }
+}
+function startTurn(side, who){
+  side.maxInk = Math.min(8, side.maxInk + (S.turn > 1 ? 1 : 0));
+  side.ink = side.maxInk;
+  side.court.forEach(c => { if (c) c.sick = false; });
+  drawCard(side);
+  if (who === "foe" && S.rival.trait.id === "hoarder") drawCard(side);
+  if (who === "foe" && S.rival.trait.id === "feast") healHero(S.foe, 2, "foe");
+}
+function aiTurn(){
+  // The rival plays greedily but with a memory: it loves echoing your best cards back at you.
+  let guard = 0;
+  while (guard++ < 8 && !S.over){
+    const playable = S.foe.hand.map((c, i) => [c, i]).filter(([c]) => c.cost <= S.foe.ink)
+      .sort((a, b) => (b[0].cost + b[0].rotPips * 2) - (a[0].cost + a[0].rotPips * 2));
+    if (!playable.length) break;
+    const [card, idx] = playable[0];
+    if (card.kind === "creature"){
+      const empty = S.foe.court.map((c, i) => c ? -1 : i).filter(i => i >= 0);
+      if (!empty.length){ // court full: only spells from here
+        const spell = playable.find(([c]) => c.kind === "spell");
+        if (!spell) break; playCard(S.foe, S.you, spell[1], -1, "foe"); continue;
+      }
+      // prefer the slot opposite your weakest creature, else opposite nothing (face damage)
+      const slot = empty.sort((a, b) => (S.you.court[a] ? S.you.court[a].curHp : -9) - (S.you.court[b] ? S.you.court[b].curHp : -9))[0];
+      playCard(S.foe, S.you, idx, slot, "foe");
+    } else {
+      if ((card.heal && S.foe.hp > S.foe.maxHp - 3) && card.rotPips < 2 && playable.length > 1){
+        const alt = playable[1];
+        if (alt[0].kind === "creature"){ const e = S.foe.court.findIndex(c => !c);
+          if (e >= 0){ playCard(S.foe, S.you, alt[1], e, "foe"); continue; } }
+      }
+      playCard(S.foe, S.you, idx, -1, "foe");
+    }
+  }
+}
+function endYourTurn(){
+  if (!S || S.over || S.busy || S.phase !== "you") return;
+  S.busy = true; S.selected = -1;
+  strikePhase(S.you, S.foe, "you"); render();
+  if (S.over){ S.busy = false; return; }
+  setTimeout(() => {
+    rotPhase(S.you, "you");
+    if (S.rival.trait.id === "rotter" && S.turn % 2 === 0) rotPhase(S.you, "you");
+    S.phase = "foe"; banner(S.rival.name.split(" ")[0].toUpperCase() + "'S TURN");
+    startTurn(S.foe, "foe"); render();
+    setTimeout(() => {
+      aiTurn(); render();
+      setTimeout(() => {
+        strikePhase(S.foe, S.you, "foe"); render();
+        if (S.over){ S.busy = false; return; }
+        setTimeout(() => {
+          rotPhase(S.foe, "foe");
+          S.turn++; S.moon = (S.moon + 1) % MOONS.length;
+          if (S.rival.trait.id === "inkThief" || S.rival.trait.id === "thief"){
+            if (S.turn === 3 && !S.inkStolen){ S.inkStolen = true; log(`🖋 Ink Thief: the rival steals 1 of your ink this turn.`); }
+          }
+          S.phase = "you"; startTurn(S.you, "you");
+          if (S.inkStolen && S.turn === 3) S.you.ink = Math.max(0, S.you.ink - 1);
+          banner("YOUR TURN"); beep(660, 0.12);
+          S.busy = false; render();
+        }, 650);
+      }, 650);
+    }, 750);
+  }, 700);
+}
+function checkEnd(){
+  if (!S || S.over) return;
+  if (S.foe.hp <= 0){ S.over = true; onWin(); }
+  else if (S.you.hp <= 0){ S.over = true; onLose(); }
+}
+function onWin(){
+  campaign.wins++;
+  const last = campaign.rivalIndex >= RIVALS.length - 1;
+  banner("🏆 VICTORY");
+  log(`<span class="gold">🏆 ${S.rival.name} bows. The court applauds — and keeps your cards.</span>`);
+  render();
+  setTimeout(() => { if (last) showEnd(true); else showDraft(); }, 1200);
+}
+function onLose(){
+  banner("💀 DEFEATED");
+  log(`<span class="hurt">💀 The court keeps your echoes. ${S.rival.name} remains.</span>`);
+  render();
+  setTimeout(() => showEnd(false), 1200);
+}
+</script>
+<script>
+"use strict";
+// ---------- rendering ----------
+const $ = id => document.getElementById(id);
+function cardHTML(card, opts = {}){
+  const h = HOUSE_BY_ID[card.house];
+  const rot = card.rotPips ? `<div class="rot">${"🍂".repeat(card.rotPips)}</div>` : "";
+  const stats = card.kind === "creature"
+    ? `<div class="stats"><span>⚔ ${card.atk}</span><span>♥ ${card.curHp !== undefined && opts.inCourt ? card.curHp : card.hp}</span></div>`
+    : `<div class="stats"><span>${card.dmg ? "💥 " + card.dmg : card.heal ? "✚ " + card.heal : card.shield ? "🧱 " + card.shield : "✨"}</span><span>${h.icon}</span></div>`;
+  return `<div class="card ${opts.small ? "small" : ""} ${card.echo ? "echoCard" : ""} ${opts.cls || ""}"
+    style="background:linear-gradient(165deg,${h.c2},${h.c1} 70%);border-color:${h.edge};${opts.style || ""}"
+    ${opts.attrs || ""}>
+    <div class="cost">${card.cost}</div><div class="houseIcon">${h.icon}</div>
+    <div class="art" style="background:radial-gradient(80px 55px at 50% 30%, ${h.edge}66, transparent),linear-gradient(180deg,${h.c1},#120a24)">
+      <div class="glyph">${card.glyph}</div></div>
+    <div class="cname">${card.name}</div>
+    <div class="ctext">${card.text}</div>${rot}${stats}</div>`;
+}
+function portraitSVG(rival){
+  // A generated court portrait: every rival gets a face from their seed.
+  let s = rival.seed; const r = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+  const hue = CHAPTERS[rival.chapter].hue;
+  const skin = `hsl(${28 + r() * 24},${42 + r() * 25}%,${52 + r() * 22}%)`;
+  const robe = `hsl(${hue},55%,${26 + r() * 14}%)`, trim = `hsl(${hue + 40},80%,65%)`;
+  const hat = Math.floor(r() * 4), eyes = 2 + (r() < 0.22 ? 1 : 0), horns = r() < 0.4;
+  const mouth = r() < 0.5 ? "M84 118 Q100 128 116 118" : "M86 122 Q100 114 114 122";
+  let hatSVG = "";
+  if (hat === 0) hatSVG = `<path d="M62 62 L100 6 L138 62 Z" fill="${robe}" stroke="${trim}" stroke-width="3"/><circle cx="100" cy="10" r="7" fill="${trim}"/>`;
+  else if (hat === 1) hatSVG = `<rect x="58" y="34" width="84" height="26" rx="6" fill="${robe}" stroke="${trim}" stroke-width="3"/><rect x="48" y="56" width="104" height="9" rx="4" fill="${trim}"/>`;
+  else if (hat === 2) hatSVG = `<path d="M58 66 Q100 18 142 66 L132 70 Q100 34 68 70 Z" fill="${trim}"/><circle cx="100" cy="42" r="8" fill="#fff3c4"/>`;
+  else hatSVG = `<path d="M64 64 Q100 26 136 64" fill="none" stroke="${trim}" stroke-width="7"/><circle cx="76" cy="46" r="5" fill="${trim}"/><circle cx="100" cy="36" r="6" fill="${trim}"/><circle cx="124" cy="46" r="5" fill="${trim}"/>`;
+  const hornSVG = horns ? `<path d="M64 58 Q44 40 48 16 Q62 34 74 48Z" fill="#e8dcc0"/><path d="M136 58 Q156 40 152 16 Q138 34 126 48Z" fill="#e8dcc0"/>` : "";
+  const eyeSVG = eyes === 3
+    ? `<circle cx="84" cy="92" r="5" fill="#1a1030"/><circle cx="116" cy="92" r="5" fill="#1a1030"/><circle cx="100" cy="76" r="6" fill="#b48cff" stroke="#fff" stroke-width="1.5"/>`
+    : `<circle cx="84" cy="92" r="5.5" fill="#1a1030"/><circle cx="116" cy="92" r="5.5" fill="#1a1030"/><circle cx="86" cy="90" r="1.8" fill="#fff"/><circle cx="118" cy="90" r="1.8" fill="#fff"/>`;
+  return `<svg viewBox="0 0 200 165" preserveAspectRatio="xMidYMid slice">
+    <defs><radialGradient id="pg" cx="50%" cy="26%"><stop offset="0%" stop-color="hsl(${hue},60%,42%)"/><stop offset="100%" stop-color="hsl(${hue},55%,14%)"/></radialGradient></defs>
+    <rect width="200" height="165" fill="url(#pg)"/>
+    ${Array.from({length:14},(_,i)=>`<circle cx="${(r()*200)|0}" cy="${(r()*90)|0}" r="${(1+r()*1.6).toFixed(1)}" fill="#ffe9b0" opacity=".8"/>`).join("")}
+    <path d="M28 165 Q36 124 100 120 Q164 124 172 165Z" fill="${robe}" stroke="${trim}" stroke-width="2.5"/>
+    <path d="M84 122 L100 146 L116 122" fill="none" stroke="${trim}" stroke-width="3"/>
+    <circle cx="100" cy="150" r="6" fill="${trim}"/>
+    ${hornSVG}<ellipse cx="100" cy="94" rx="37" ry="42" fill="${skin}"/>
+    <ellipse cx="72" cy="108" rx="8" ry="5" fill="#e05252" opacity=".35"/><ellipse cx="128" cy="108" rx="8" ry="5" fill="#e05252" opacity=".35"/>
+    ${eyeSVG}<path d="${mouth}" fill="none" stroke="#5e2a2a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M74 80 Q84 74 94 80 M106 80 Q116 74 126 80" fill="none" stroke="#3a2a1a" stroke-width="3" stroke-linecap="round"/>
+    ${hatSVG}</svg>`;
+}
+function intentText(){
+  const playable = S.foe.hand.filter(c => c.cost <= Math.min(8, S.foe.maxInk + 1));
+  if (!playable.length) return "The rival is saving ink — and rotting for it.";
+  const best = playable.slice().sort((a, b) => b.cost - a.cost)[0];
+  return `Next turn the rival can afford <b>${best.name}</b> (${best.cost}◆)${S.foe.hand.length > 1 ? ` and ${S.foe.hand.length - 1} other card${S.foe.hand.length > 2 ? "s" : ""}` : ""}.`;
+}
+function render(){
+  if (!S) return;
+  const r = S.rival;
+  $("chapterLabel").textContent = `Chapter ${["I","II","III","IV","V","VI"][r.chapter]} — ${CHAPTERS[r.chapter].name}`;
+  $("portrait").innerHTML = portraitSVG(r);
+  $("rivalName").textContent = r.name;
+  $("rivalTitle").textContent = r.title + ` · duel ${r.index + 1}/36`;
+  $("traitBox").innerHTML = `<b>${r.trait.name}</b> — ${r.trait.text}`;
+  $("intentBox").innerHTML = `<b>👁 Intent:</b> ${intentText()}`;
+  $("echoQueue").innerHTML = `🔮 Echoes you armed: <b>${S.you.echoesSent}</b> · echoes hunting you: <b>${S.foe.echoesSent}</b><br>House of this rival: ${HOUSE_BY_ID[r.houseBias].icon} ${HOUSE_BY_ID[r.houseBias].name}`;
+  $("rivalHpName").textContent = r.name;
+  $("rivalHpNum").textContent = `${Math.max(0, S.foe.hp)} / ${S.foe.maxHp}${S.foe.shield ? " · 🧱" + S.foe.shield : ""}`;
+  $("youHpNum").textContent = `${Math.max(0, S.you.hp)} / ${S.you.maxHp}${S.you.shield ? " · 🧱" + S.you.shield : ""}`;
+  $("rivalHpFill").style.width = Math.max(0, S.foe.hp / S.foe.maxHp * 100) + "%";
+  $("youHpFill").style.width = Math.max(0, S.you.hp / S.you.maxHp * 100) + "%";
+  $("turnNum").textContent = S.turn;
+  $("inkNum").textContent = "◆".repeat(S.you.ink) + "◇".repeat(Math.max(0, S.you.maxInk - S.you.ink));
+  $("shieldNum").textContent = S.you.shield;
+  const moon = MOONS[S.moon];
+  $("moonPhase").textContent = `${moon.icon} ${moon.name} — ${HOUSE_BY_ID[moon.house].icon} ${HOUSE_BY_ID[moon.house].name} cards +1`;
+  $("rivalRowLabel").textContent = `${r.name}'s court`;
+  $("rivalHand").innerHTML = S.foe.hand.map(() => `<div class="cardBack">🔮</div>`).join("");
+  const slotHTML = (side, who) => side.court.map((c, i) => {
+    const targetable = who === "you" && S.selected >= 0 && S.you.hand[S.selected] &&
+      S.you.hand[S.selected].kind === "creature" && !c && S.phase === "you" && !S.busy;
+    return `<div class="slot ${c ? "" : "empty"} ${targetable ? "targetable" : ""}" data-slot="${i}" data-who="${who}">
+      ${c ? cardHTML(c, { small: true, inCourt: true, cls: c.sick ? "" : "", style: c.sick ? "filter:saturate(.75)" : "" }) : ""}</div>`;
+  }).join("");
+  $("rivalSlots").innerHTML = slotHTML(S.foe, "foe");
+  $("youSlots").innerHTML = slotHTML(S.you, "you");
+  document.querySelectorAll("#youSlots .slot.targetable").forEach(el =>
+    el.addEventListener("click", () => {
+      if (playCard(S.you, S.foe, S.selected, parseInt(el.dataset.slot, 10), "you")){ S.selected = -1; render(); }
+    }));
+  const n = S.you.hand.length;
+  $("hand").innerHTML = S.you.hand.map((c, i) => {
+    const angle = (i - (n - 1) / 2) * 4.2, lift = Math.abs(i - (n - 1) / 2) * 7;
+    return cardHTML(c, { attrs: `data-hand="${i}"`,
+      cls: (c.cost > S.you.ink || S.phase !== "you" ? "unplayable" : "") + (S.selected === i ? " selected" : ""),
+      style: `transform:rotate(${angle}deg) translateY(${lift - 15}px);z-index:${10 + i}` });
+  }).join("") || `<div style="color:var(--dim);padding:60px">Your hand is empty. The court waits.</div>`;
+  document.querySelectorAll("#hand .card").forEach(el =>
+    el.addEventListener("click", () => onHandClick(parseInt(el.dataset.hand, 10))));
+  $("log").innerHTML = S.log.slice(-9).map(l => `<div>${l}</div>`).join("");
+  $("deckCount").textContent = S.you.deck.length;
+  $("rivalDeckCount").textContent = S.foe.deck.length;
+  $("echoCount").textContent = S.you.echoesSent + S.foe.echoesSent;
+  $("winsCount").textContent = campaign.wins;
+  $("courtNote").textContent = S.phase === "you" ? "your move" : "rival is thinking…";
+  $("endTurn").disabled = S.phase !== "you" || S.busy || S.over;
+}
+function onHandClick(i){
+  if (!S || S.over || S.busy || S.phase !== "you") return;
+  const card = S.you.hand[i]; if (!card) return;
+  if (card.cost > S.you.ink){ banner("NOT ENOUGH INK ◆"); return; }
+  if (card.kind === "spell"){
+    if (playCard(S.you, S.foe, i, -1, "you")){ S.selected = -1; render(); }
+  } else {
+    if (!S.you.court.some(c => !c)){ banner("YOUR COURT IS FULL"); return; }
+    S.selected = S.selected === i ? -1 : i; beep(880, 0.06); render();
+  }
+}
+// ---------- overlays: menu / draft / codex / end ----------
+function buildMenu(){
+  $("chapterMap").innerHTML = CHAPTERS.map((ch, ci) => `
+    <div class="chapter"><div class="cn">${["I","II","III","IV","V","VI"][ci]} · ${ch.name.replace("The ","")}</div>
+    <div class="dots">${RIVALS.filter(r => r.chapter === ci).map(r =>
+      `<div class="dot ${r.index < campaign.rivalIndex ? "done" : r.index === campaign.rivalIndex ? "now" : ""}" title="${r.name}">${r.index < campaign.rivalIndex ? "✓" : r.index + 1}</div>`).join("")}
+    </div></div>`).join("");
+  const strip = ["judge-moon","phoenix-ember","serpent-glass","witch-thorn","fox-storm","owl-tide","knight-iron","cat-grave","moth-honey"];
+  $("menuStrip").innerHTML = strip.map((uid, i) =>
+    cardHTML(CARD_BY_UID[uid], { small: true, style: `--r:${(i - 4) * 5}deg;--y:${Math.abs(i - 4) * 6}px` })).join("");
+  $("startBtn").textContent = campaign.rivalIndex > 0
+    ? `⚔ Continue — duel ${campaign.rivalIndex + 1}: ${RIVALS[campaign.rivalIndex].name}` : "⚔ Enter the Court";
+}
+function showDraft(){
+  const blessing = pick(BLESSINGS.filter(b => !campaign.blessings.includes(b))) || pick(BLESSINGS);
+  const choices = shuffle(ALL_CARDS.filter(c => c.cost >= 2).slice()).slice(0, 3);
+  $("draftTitle").textContent = `🏆 ${S.rival.name} defeated — claim a card`;
+  $("draftText").innerHTML = `Duel ${campaign.rivalIndex + 1} of 36 won · your deck grows to ${campaign.deck.length + 1} cards.<br>Choose one. Whatever you win with, the next rival inherits as an echo.`;
+  $("draftBlessing").innerHTML = `✨ Also granted: <b style="color:var(--gold2)">${blessing}</b>`;
+  $("draftRow").innerHTML = choices.map((c, i) => cardHTML(c, { attrs: `data-draft="${i}"` })).join("");
+  document.querySelectorAll("[data-draft]").forEach(el => el.addEventListener("click", () => {
+    campaign.deck.push(choices[parseInt(el.dataset.draft, 10)].uid);
+    campaign.blessings.push(blessing);
+    if (blessing.includes("Iron")) campaign.maxHp += 4;
+    campaign.rivalIndex++; saveCampaign();
+    $("draftOverlay").classList.remove("show");
+    newDuel(campaign.rivalIndex); banner("DUEL " + (campaign.rivalIndex + 1));
+  }));
+  $("draftOverlay").classList.add("show");
+}
+function buildCodex(){
+  // First 96 of the 216 (8 houses shown in full view; scroll-free dense grid).
+  $("codexGrid").innerHTML = ALL_CARDS.slice(0, 96).map(c => {
+    const h = HOUSE_BY_ID[c.house];
+    return `<div class="miniCard" style="background:linear-gradient(165deg,${h.c2},${h.c1});border-color:${h.edge}" title="${c.name} — ${c.text}">
+      <div class="g">${c.glyph}</div><div class="nm">${c.name}</div>
+      <div class="st">${c.cost}◆ ${c.kind === "creature" ? "⚔" + c.atk + " ♥" + c.hp : "spell"}</div></div>`;
+  }).join("");
+}
+function showEnd(wonCampaign){
+  const last = campaign.rivalIndex >= RIVALS.length - 1;
+  if (wonCampaign && last){
+    $("endTitle").textContent = "👑 THE COURT IS YOURS";
+    $("endText").innerHTML = "36 rivals bowed. The final echo was yourself — and you outplayed her.<br>Every card you ever cast is still out there, waiting in someone's deck.";
+    $("endBtn").textContent = "Play again — new campaign";
+    $("endBtn").onclick = () => { localStorage.removeItem(SAVE_KEY); campaign = loadCampaign();
+      $("endOverlay").classList.remove("show"); buildMenu(); $("menuOverlay").classList.add("show"); };
+  } else {
+    $("endTitle").textContent = "💀 The court keeps your echoes";
+    $("endText").innerHTML = `${S.rival.name} remains undefeated in ${CHAPTERS[S.rival.chapter].name}.<br>Your deck is unchanged — try feeding them weaker echoes first.`;
+    $("endBtn").textContent = `↻ Rematch ${S.rival.name}`;
+    $("endBtn").onclick = () => { $("endOverlay").classList.remove("show"); newDuel(campaign.rivalIndex); };
+  }
+  $("endStats").innerHTML = [
+    [campaign.wins, "duels won"], [S.you.echoesSent + S.foe.echoesSent, "echoes armed"],
+    [S.turn, "turns"], [campaign.deck.length, "cards in deck"],
+  ].map(([v, k]) => `<div class="bs"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+  $("endOverlay").classList.add("show");
+}
+// ---------- wiring ----------
+$("endTurn").addEventListener("click", endYourTurn);
+$("codexBtn").addEventListener("click", () => { buildCodex(); $("codexOverlay").classList.add("show"); });
+$("menuCodexBtn").addEventListener("click", () => { buildCodex(); $("codexOverlay").classList.add("show"); });
+$("codexClose").addEventListener("click", () => $("codexOverlay").classList.remove("show"));
+$("menuBtn").addEventListener("click", () => { buildMenu(); $("menuOverlay").classList.add("show"); });
+$("startBtn").addEventListener("click", () => { $("menuOverlay").classList.remove("show");
+  newDuel(campaign.rivalIndex); banner("DUEL " + (campaign.rivalIndex + 1)); });
+$("resetBtn").addEventListener("click", () => { localStorage.removeItem(SAVE_KEY);
+  campaign = loadCampaign(); buildMenu(); });
+document.addEventListener("keydown", e => {
+  if (e.key === " " || e.key === "Enter"){ e.preventDefault(); endYourTurn(); }
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 9) onHandClick(n - 1);
+});
+// ---------- boot + screenshot staging (?shot=menu|duel|draft|codex) ----------
+buildMenu();
+newDuel(campaign.rivalIndex);
+const shot = params.get("shot");
+if (shot === "menu" || !shot){ $("menuOverlay").classList.add("show"); }
+if (shot === "duel" || shot === "draft" || shot === "codex"){
+  // Stage a real mid-duel by actually playing turns through the game rules.
+  campaign.rivalIndex = Math.max(campaign.rivalIndex, 7);
+  newDuel(7);
+  S.you.ink = 8; S.you.maxInk = 8; S.turn = 5; S.moon = 4;
+  const give = (side, uid) => side.hand.push(makeInstance(uid, false));
+  S.you.hand = []; S.foe.hand = [];
+  ["judge-moon","phoenix-ember","bolt-glass","witch-thorn","steal-tide","curse-grave"].forEach(u => give(S.you, u));
+  S.you.hand[4].rotPips = 2; S.you.hand[5].rotPips = 1;
+  ["serpent-storm","knight-iron","cat-grave","feast-honey","owl-tide","moth-ember"].forEach(u => give(S.foe, u));
+  playCard(S.you, S.foe, 0, 1, "you");           // summon The Ninth Judge
+  S.you.ink = 8; playCard(S.you, S.foe, 0, 2, "you"); // Ash Phoenix
+  S.foe.ink = 8; playCard(S.foe, S.you, 0, 1, "foe");           // rival serpent
+  playCard(S.foe, S.you, 0, 2, "foe");                          // rival knight
+  S.you.court.forEach(c => { if (c) c.sick = false; });
+  S.foe.court.forEach(c => { if (c) c.sick = false; });
+  S.you.shield = 6; S.foe.shield = 3; S.you.hp = 24; S.foe.hp = 19;
+  S.you.ink = 5; S.selected = 1; S.you.echoesSent = 7; S.foe.echoesSent = 5;
+  log(`<span class="echo">🔮 Echo:</span> <b>Ember Borrowed Lightning</b> shuffles into the rival's deck.`);
+  render();
+  if (shot === "draft"){ S.foe.hp = 0; campaign.wins = 7; showDraft(); }
+  if (shot === "codex"){ buildCodex(); $("codexOverlay").classList.add("show"); }
+}
+</script>
+</body>
+</html>
