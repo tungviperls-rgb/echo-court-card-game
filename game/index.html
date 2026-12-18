@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ECHO COURT — 324 cards that arm your enemy, and fade</title>
+<title>ECHO COURT — 378 cards that arm your enemy, and fade</title>
 <style>
   :root{
     --ink:#f3e9d2; --dim:#b9a888; --gold:#e8b64c; --gold2:#ffdf8e; --blood:#e05252;
     --panel:rgba(24,18,38,.88); --panel2:rgba(38,28,58,.92); --line:rgba(232,182,76,.45);
-    --good:#7ee2a0; --bad:#ff7b7b; --echo:#b48cff; --chord:#ffd76e;
+    --good:#7ee2a0; --bad:#ff7b7b; --echo:#b48cff; --chord:#ffd76e; --ghost:#9fe8ff;
   }
   *{box-sizing:border-box; margin:0; padding:0; user-select:none;}
   html,body{height:100%;}
@@ -74,23 +74,26 @@
   .panel h3{font-size:10.5px; letter-spacing:1.8px; color:var(--gold); text-transform:uppercase;
     border-bottom:1px solid rgba(232,182,76,.3); padding-bottom:5px; margin-bottom:7px;}
   /* rival portrait */
-  #portrait{height:92px; border-radius:12px; border:1px solid var(--line); position:relative; overflow:hidden;
+  #portrait{height:62px; border-radius:12px; border:1px solid var(--line); position:relative; overflow:hidden;
     background:radial-gradient(200px 140px at 50% 20%, #5a3d86, #241631 75%);}
   #portrait svg{width:100%; height:100%; display:block;}
-  #rivalName{font-size:16.5px; font-weight:bold; color:#fff; margin-top:6px; line-height:1.12;}
-  #rivalTitle{font-size:11.5px; color:var(--dim); font-style:italic;}
-  #traitBox{margin-top:6px; font-size:12px; line-height:1.4; background:rgba(180,140,255,.12);
-    border:1px solid rgba(180,140,255,.45); border-radius:9px; padding:6px 8px;}
+  #rivalName{font-size:15.5px; font-weight:bold; color:#fff; margin-top:5px; line-height:1.1;}
+  #rivalTitle{font-size:11px; color:var(--dim); font-style:italic;}
+  #traitBox{margin-top:5px; font-size:11.5px; line-height:1.35; background:rgba(180,140,255,.12);
+    border:1px solid rgba(180,140,255,.45); border-radius:9px; padding:5px 7px;}
   #traitBox b{color:var(--echo);}
-  #intentBox{margin-top:6px; font-size:12px; line-height:1.4; background:rgba(224,82,82,.12);
-    border:1px solid rgba(224,82,82,.5); border-radius:9px; padding:6px 8px;}
+  #intentBox{margin-top:5px; font-size:11.5px; line-height:1.35; background:rgba(224,82,82,.12);
+    border:1px solid rgba(224,82,82,.5); border-radius:9px; padding:5px 7px;}
   #intentBox b{color:var(--bad);}
-  .echoQueue{margin-top:6px; font-size:11.5px; color:var(--dim); line-height:1.45;}
+  .echoQueue{margin-top:5px; font-size:11px; color:var(--dim); line-height:1.4;}
   .echoQueue b{color:var(--echo);}
-  #chordBox{margin-top:6px; font-size:12px; line-height:1.4; background:rgba(255,215,110,.10);
-    border:1px solid rgba(255,215,110,.5); border-radius:9px; padding:6px 8px;}
+  #chordBox{margin-top:5px; font-size:11.5px; line-height:1.35; background:rgba(255,215,110,.10);
+    border:1px solid rgba(255,215,110,.5); border-radius:9px; padding:5px 7px;}
   #chordBox b{color:var(--chord);}
-  #recallBtn{width:100%; margin-top:7px; font-size:13.5px; padding:8px 6px;}
+  #recallBtn{width:100%; margin-top:6px; font-size:13px; padding:7px 6px;}
+  #sealBtn{width:100%; margin-top:5px; font-size:13px; padding:7px 6px;}
+  #sealBtn.armed{outline:2px solid var(--ghost); color:var(--ghost);
+    box-shadow:0 0 16px rgba(159,232,255,.5);}
   /* battlefield */
   #field{display:flex; flex-direction:column; gap:8px; min-height:0;}
   .rowLabel{display:flex; justify-content:space-between; align-items:center; font-size:11px;
@@ -103,6 +106,16 @@
   .slot.empty::after{content:"✦"; color:rgba(232,182,76,.3); font-size:26px;}
   .slot.targetable{border-color:var(--gold); box-shadow:0 0 0 2px rgba(232,182,76,.35), 0 0 22px rgba(232,182,76,.35); cursor:pointer;}
   .slot.mirrorPair{border-color:rgba(180,140,255,.75); box-shadow:0 0 18px rgba(180,140,255,.35);}
+  .slot.haunted{border-color:rgba(159,232,255,.65);
+    background:radial-gradient(180px 120px at 50% 0%, rgba(70,140,170,.4), rgba(14,26,40,.6));
+    box-shadow:inset 0 0 26px rgba(159,232,255,.22);}
+  .slot .ghostBadge{position:absolute; bottom:6px; left:50%; transform:translateX(-50%);
+    font-size:14px; color:var(--ghost); letter-spacing:1px; white-space:nowrap; z-index:5;
+    text-shadow:0 0 10px rgba(159,232,255,.9), 0 2px 4px #000; pointer-events:none;}
+  .slot .formationBadge{position:absolute; top:5px; left:50%; transform:translateX(-50%);
+    font-size:11.5px; font-weight:bold; color:#1c1030; background:var(--chord);
+    border-radius:10px; padding:1px 8px; z-index:6; white-space:nowrap;
+    box-shadow:0 2px 8px rgba(0,0,0,.5); pointer-events:none;}
   #midline{display:flex; align-items:center; gap:12px; padding:0 6px;}
   #midline .mrule{flex:1; height:1px; align-self:center; background:linear-gradient(90deg,transparent,var(--line),transparent);}
   #moonPhase{font-size:13px; color:var(--gold2); letter-spacing:1px; white-space:nowrap;
@@ -114,7 +127,7 @@
     text-shadow:0 0 30px rgba(232,182,76,.8), 0 4px 0 #5e4212; opacity:0; transition:all .25s; white-space:nowrap;}
   #banner.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
   /* right panel */
-  #log{font-size:12px; line-height:1.5; color:var(--dim); height:132px; overflow:hidden;
+  #log{font-size:11.5px; line-height:1.45; color:var(--dim); height:84px; overflow:hidden;
     display:flex; flex-direction:column; justify-content:flex-end;}
   #log div b{color:var(--ink);} #log .echo{color:var(--echo);} #log .hurt{color:var(--bad);}
   #log .heal{color:var(--good);} #log .gold{color:var(--gold2);} #log .chord{color:var(--chord);}
@@ -124,7 +137,7 @@
   .countBox .v{font-size:18px; font-weight:bold; color:#fff;}
   .countBox .k{font-size:8.5px; letter-spacing:1.2px; color:var(--dim); text-transform:uppercase;}
   #endTurn{width:100%; margin-top:10px; font-size:16px; padding:12px;}
-  #hint{font-size:11.5px; color:var(--dim); line-height:1.5; margin-top:9px;}
+  #hint{font-size:11px; color:var(--dim); line-height:1.45; margin-top:8px;}
   #hint b{color:var(--echo);} #hint .chord{color:var(--chord); font-weight:bold;}
   /* ---------- cards ---------- */
   .card{width:128px; height:170px; border-radius:12px; position:relative; flex:none; cursor:pointer;
@@ -161,6 +174,11 @@
   .card.small .art{height:50px; margin-top:17px;} .card.small .art .glyph{font-size:33px;}
   .card.small .cname{font-size:11.5px; min-height:26px;} .card.small .ctext{font-size:9.3px; height:27px;}
   .card.chordGlow{box-shadow:0 0 0 2px var(--chord), 0 0 26px rgba(255,215,110,.75), 0 10px 22px rgba(0,0,0,.6);}
+  .card.sealedCard{outline:2.5px solid var(--ghost); outline-offset:-5px;
+    box-shadow:0 0 24px rgba(159,232,255,.55), 0 10px 22px rgba(0,0,0,.6);}
+  .card .sealBadge{position:absolute; top:34px; right:6px; z-index:5; font-size:10px;
+    font-weight:bold; letter-spacing:1px; color:#0d2233; background:var(--ghost);
+    border-radius:8px; padding:1px 6px; box-shadow:0 2px 6px rgba(0,0,0,.5);}
   .card.pop{animation:pop .38s ease;}
   @keyframes pop{0%{transform:scale(.82) translateY(14px); opacity:.4}60%{transform:scale(1.05)}100%{transform:scale(1)}}
   .floater{position:absolute; z-index:50; font-size:24px; font-weight:bold; pointer-events:none;
@@ -171,8 +189,9 @@
     padding:8px 14px 4px; position:relative;}
   #handLabel{position:absolute; top:-10px; left:18px; z-index:35; background:#241631; padding:1px 12px; border-radius:10px;
     border:1px solid var(--line); font-size:10.5px; letter-spacing:2px; color:var(--gold); text-transform:uppercase;}
-  #hand{display:flex; justify-content:center; align-items:flex-end; min-height:186px; padding-top:10px;}
-  #hand .card{margin:0 -9px; transform-origin:50% 120%;}
+  #hand{display:flex; justify-content:center; align-items:flex-end; min-height:164px; padding-top:8px;}
+  #hand .card{margin:0 -9px; transform-origin:50% 120%; width:120px; height:154px;}
+  #hand .card .art{height:56px; margin-top:18px;} #hand .card .art .glyph{font-size:37px;}
   #hand .card:hover{transform:translateY(-26px) rotate(0deg) scale(1.13) !important; z-index:30;
     box-shadow:0 18px 34px rgba(0,0,0,.65), 0 0 26px rgba(232,182,76,.5);}
   #hand .card.unplayable{filter:saturate(.35) brightness(.72);}
@@ -194,12 +213,12 @@
   .sheet h2{font-size:30px; letter-spacing:4px; color:var(--gold2);}
   .tagline{font-size:16.5px; color:var(--ink); margin-top:6px; line-height:1.5;}
   .tagline b{color:var(--echo);} .tagline .n{color:var(--gold2); font-weight:bold;}
-  .rules{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:16px 0 6px; text-align:left;}
+  .rules{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:14px 0 6px; text-align:left;}
   .rule{background:rgba(255,255,255,.05); border:1px solid rgba(232,182,76,.3); border-radius:12px; padding:11px 14px;
     font-size:13.5px; line-height:1.5; color:var(--dim);}
   .rule b{display:block; color:var(--gold2); font-size:14.5px; margin-bottom:3px; letter-spacing:.5px;}
   .rule .echo{color:var(--echo); font-weight:bold;} .rule .chord{color:var(--chord); font-weight:bold;}
-  #chapterMap{display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin:14px 0 4px;}
+  #chapterMap{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0 4px;}
   .chapter{background:rgba(255,255,255,.04); border:1px solid rgba(232,182,76,.28); border-radius:12px; padding:8px 6px;}
   .chapter .cn{font-size:10.5px; letter-spacing:1.4px; color:var(--gold); text-transform:uppercase;}
   .chapter .dots{display:flex; justify-content:center; gap:5px; margin-top:6px;}
@@ -233,7 +252,7 @@
   /* tutorial */
   .steps{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:18px 0 6px; text-align:left;}
   .step{background:rgba(255,255,255,.05); border:1px solid rgba(232,182,76,.3); border-radius:12px;
-    padding:12px 16px; font-size:14px; line-height:1.55; color:var(--dim);}
+    padding:10px 14px; font-size:13px; line-height:1.48; color:var(--dim);}
   .step b{display:block; color:var(--gold2); font-size:15px; margin-bottom:3px;}
   .step .echo{color:var(--echo); font-weight:bold;} .step .chord{color:var(--chord); font-weight:bold;}
   .step kbd{background:#241631; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px;
@@ -247,7 +266,7 @@
 <body>
 <div id="app">
   <div id="topbar">
-    <div id="logo">ECHO COURT<small>324 CARDS · 48 RIVALS · 8 CHAPTERS · 8 BOSSES</small></div>
+    <div id="logo">ECHO COURT<small>378 CARDS · 54 RIVALS · 9 CHAPTERS · 9 BOSSES</small></div>
     <div class="hpwrap">
       <div class="k"><span id="rivalHpName">Rival</span><span id="rivalHpNum"></span></div>
       <div class="hpbar"><div class="hpfill" id="rivalHpFill"></div></div>
@@ -261,7 +280,7 @@
     </div>
     <button class="btn" id="helpBtn">How to play</button>
     <button class="btn" id="soundBtn">🔊</button>
-    <button class="btn" id="codexBtn">Codex 324</button>
+    <button class="btn" id="codexBtn">Codex 378</button>
     <button class="btn" id="menuBtn">Court</button>
   </div>
 
@@ -275,6 +294,7 @@
       <div id="intentBox"></div>
       <div id="chordBox"></div>
       <button class="btn" id="recallBtn">🔔 Ring the Recall Bell</button>
+      <button class="btn" id="sealBtn">🔏 Seal a Card</button>
       <div class="echoQueue" id="echoQueue"></div>
     </div>
 
@@ -296,9 +316,12 @@
         <div class="countBox"><div class="v" id="chordCount">0</div><div class="k">Chords</div></div>
         <div class="countBox"><div class="v" id="recallCount">0</div><div class="k">Recalls</div></div>
         <div class="countBox"><div class="v" id="winsCount">0</div><div class="k">Duels won</div></div>
+        <div class="countBox"><div class="v" id="formationCount">0</div><div class="k">Formation</div></div>
+        <div class="countBox"><div class="v" id="ghostCount">0</div><div class="k">Ghosts</div></div>
+        <div class="countBox"><div class="v" id="sealCount">0</div><div class="k">Seals</div></div>
       </div>
       <button class="btn big" id="endTurn">End Turn ⚔ Strike</button>
-      <div id="hint">Click a card, then a glowing slot. <b>Every card you play echoes into the rival's deck</b> — gen-1 returns <b>+1 attack</b>, gen-4 <b>fades away</b>. Play two of one house in a turn for a <span class="chord">🎼 Chord (+1 power, +1 shield)</span>; three draws a card. <b>🔔 Recall</b> calls your strongest echo home, once per duel. From turn 13 the <b>Court Tax</b> bleeds both sides.</div>
+      <div id="hint">Click a card, then a glowing slot. <b>Every card echoes into the rival's deck</b> — gen-1 <b>+1 attack</b>, gen-4 <b>fades</b>. <span class="chord">🎼 Chord:</span> two of one house in a turn. <b>⚔ Formation:</b> +1 attack per ally beside a striker. <b>👻 Haunted slots:</b> the fallen leave ghosts — inherit +1/+1 each. <b>🔏 Seal</b> one card: no rot, +2 power, but its echo returns fresh. Tax from turn 11.</div>
     </div>
   </div>
 
@@ -311,12 +334,13 @@
 
 <div class="overlay" id="menuOverlay"><div class="sheet">
   <h1>ECHO COURT</h1>
-  <div class="tagline">A duel of <span class="n">324 cards</span> across <span class="n">9 houses</span> and <span class="n">8 chapters</span> against <span class="n">48 rivals</span> and <span class="n">8 bosses</span> —<br>
+  <div class="tagline">A duel of <span class="n">378 cards</span> across <span class="n">9 houses</span> and <span class="n">9 chapters</span> against <span class="n">54 rivals</span> and <span class="n">9 bosses</span> —<br>
   where <b>every card you play is copied into your enemy's deck</b>, comes back to hunt you — and slowly fades.</div>
   <div class="rules">
     <div class="rule"><b>🔮 The Echo Law + Decay</b>Cast a spell or lose a creature and an <span class="echo">Echo copy</span> shuffles into the rival's deck. Gen-1 returns <span class="echo">+1 attack</span>, gen-2 plain, gen-3 weakened, gen-4 <span class="echo">dissolves</span> and heals its holder. Feed them cheap cards; dilute the loan.</div>
     <div class="rule"><b>🎼 House Chords + 🔔 Recall</b>Two cards of one house in a turn sound a <span class="chord">Chord</span>: +1 power, +1 shield. Three is a <span class="chord">Grand Chord</span> and draws. Once per duel, ring the <span class="chord">Recall Bell</span> to call your strongest echo back from the rival's deck.</div>
-    <div class="rule"><b>🍂 Rot · 🪞 Mirror · 🃏 Wager · 🏛️ Tax</b>Unplayed cards rot and burst at 3 pips — then <span class="echo">bloom</span> for shield and ink. Striking your own archetype resonates <span class="echo">+2</span>. Stake health on yourself below. From turn 13, the Court Tax bleeds both duelists.</div>
+    <div class="rule"><b>⚔ Formation + 👻 Haunted Slots</b>A creature strikes for <span class="chord">+1 per ally beside it</span> — where you stand is a weapon. The fallen leave <span class="echo">ghosts</span> in their slot; the next creature summoned there inherits <span class="echo">+1/+1 per ghost</span>. Death is terrain.</div>
+    <div class="rule"><b>🔏 The Sealed Card · 🍂 Rot · 🏛️ Tax</b>Once per duel, seal a card under court wax: it <span class="echo">stops rotting</span> and gains <span class="echo">+2 power</span> when played — but its echo returns fresh at gen-1. Unsealed cards rot and bloom; from turn 11 the Court Tax bleeds both duelists.</div>
   </div>
   <div id="chapterMap"></div>
   <div class="menuBtns" id="diffBtns">
@@ -332,7 +356,7 @@
   <div class="menuBtns">
     <button class="btn big" id="startBtn">⚔ Enter the Court</button>
     <button class="btn" id="menuHelpBtn">How to play</button>
-    <button class="btn" id="menuCodexBtn">Browse all 324 cards</button>
+    <button class="btn" id="menuCodexBtn">Browse all 378 cards</button>
     <button class="btn" id="resetBtn">New campaign</button>
   </div>
   <div id="menuStrip"></div>
@@ -340,14 +364,16 @@
 
 <div class="overlay" id="helpOverlay"><div class="sheet">
   <h2>📖 How to play Echo Court</h2>
-  <div class="tagline">Outlast 48 rivals. Your deck grows after every win — and so does every rival's, with your own cards.</div>
+  <div class="tagline">Outlast 54 rivals. Your deck grows after every win — and so does every rival's, with your own cards.</div>
   <div class="steps">
     <div class="step"><b>1 · Play cards, spend ink ◆</b>Click a creature, then a glowing slot. Spells cast on click. Ink refills and grows each turn (max 8). Keys <kbd>1</kbd>–<kbd>9</kbd> pick hand cards, <kbd>Space</kbd> ends the turn. Creatures strike the slot opposite when you end your turn — or the rival's face if it is empty.</div>
     <div class="step"><b>2 · Every card arms your enemy 🔮</b>Cast spells and fallen creatures <span class="echo">echo into the rival's deck</span>, and theirs into yours. Gen-1 echoes return +1 attack, gen-3 weakened, gen-4 dissolve and heal. Your best card is a loan — think about who collects.</div>
     <div class="step"><b>3 · Sound House Chords 🎼</b>Play a second card of the same house in one turn: <span class="chord">Chord</span> — +1 power and +1 shield (glowing cards in hand will chord). A third of that house is a <span class="chord">Grand Chord</span> and draws a card. Sequence beats raw cost.</div>
     <div class="step"><b>4 · Ring the Recall Bell 🔔</b>Once per duel (<kbd>R</kbd>), call your strongest echo back out of the rival's deck into your hand, one generation older. Ring early to deny a monster, or wait until the loan is worth reclaiming.</div>
     <div class="step"><b>5 · Mind the rot 🍂 and the mirror 🪞</b>Cards left in hand gain rot each turn and burst at 3 pips: 2 damage, then a bloom of +3 shield and +1 ink. A creature striking its own archetype across the court resonates for +2 — placement is a duel of mirrors.</div>
-    <div class="step"><b>6 · Wager, tax, and the long road 🃏🏛️</b>Stake campaign health before a duel: win and the court pays it back double with a wider draft. Bosses enter phase two at half health. From turn 13 the Court Tax hits both duelists every round, harder each time — finish, or be finished. Progress saves automatically.</div>
+    <div class="step"><b>6 · Wager, tax, and the long road 🃏🏛️</b>Stake campaign health before a duel: win and the court pays it back double with a wider draft. Bosses enter phase two at half health. From turn 11 the Court Tax hits both duelists every round, harder each time — finish, or be finished. Progress saves automatically.</div>
+    <div class="step"><b>7 · Stand in Formation ⚔, inherit the Haunting 👻</b>A striker gains <span class="chord">+1 attack per living ally beside it</span> (badges show the bonus). When a creature falls it leaves a <span class="echo">ghost</span> in its slot — summon there to inherit <span class="echo">+1/+1 per ghost</span>, up to 3. Sacrifice a moth, furnish a throne for the Judge.</div>
+    <div class="step"><b>8 · Seal one card 🔏</b>Once per duel (<kbd>S</kbd>, then click a hand card), seal it under court wax: it <span class="echo">never rots</span> and plays at <span class="echo">+2 power</span> — but its echo returns to the rival fresh at gen-1, interest and all. Seal the card you cannot afford yet; pay when it comes back.</div>
   </div>
   <div class="menuBtns"><button class="btn big" id="helpClose">Back to the court</button></div>
 </div></div>
@@ -360,8 +386,8 @@
 </div></div>
 
 <div class="overlay" id="codexOverlay"><div class="sheet">
-  <h2>📜 The Codex — all 324 cards</h2>
-  <div class="tagline" style="font-size:14px">36 archetypes × 9 houses. Every house bends the same card a different way.</div>
+  <h2>📜 The Codex — all 378 cards</h2>
+  <div class="tagline" style="font-size:14px">42 archetypes × 9 houses. Every house bends the same card a different way.</div>
   <div class="codexTools">
     <input id="codexSearch" type="text" placeholder="Search name or text…">
     <span id="codexHouses"></span>
@@ -388,10 +414,11 @@
 /* ================= ECHO COURT =================
    The Echo Law: every card you play is copied into your enemy's deck —
    and Echo Decay fades it by generation until it dissolves.
-   36 archetypes x 9 houses = 324 distinct cards. 48 rivals, 8 chapters,
-   8 bosses with a phase two, 30 rival traits, 30 blessings, 8 moon
+   42 archetypes x 9 houses = 378 distinct cards. 54 rivals, 9 chapters,
+   9 bosses with a phase two, 36 rival traits, 36 blessings, 8 moon
    phases, Rot Bloom, the Mirror Court, the Court's Wager, House Chords,
-   the Recall Bell, the Court Tax, and 3 difficulties.                  */
+   the Recall Bell, the Court Tax, Court Formation, Haunted Slots,
+   the Sealed Card, and 3 difficulties.                                */
 
 // ---------- deterministic RNG (seeded; ?seed= for reproducible duels) ----------
 const params = new URLSearchParams(location.search);
@@ -415,7 +442,7 @@ const HOUSES = [
   { id:"storm", name:"Storm", icon:"⚡", c1:"#3a2a6e", c2:"#6a3df0", edge:"#d0a8ff", gift:"1 damage to a random foe", atk:0, hp:0, extra:"zap" },
 ];
 
-// ---------- the 36 archetypes (20 creatures, 16 spells) ----------
+// ---------- the 42 archetypes (23 creatures, 19 spells) ----------
 const ARCHETYPES = [
   { id:"moth",    name:"Lantern Moth",   glyph:"🦋", kind:"creature", cost:1, atk:2, hp:1, text:"A moth that carries other people's light." },
   { id:"squire",  name:"Teacup Squire",  glyph:"🍵", kind:"creature", cost:1, atk:1, hp:3, text:"Sworn to defend the last warm cup." },
@@ -453,9 +480,15 @@ const ARCHETYPES = [
   { id:"recallbell", name:"Ring the Recall Bell", glyph:"🔔", kind:"spell", cost:2, recallSpell:true, text:"Call your strongest echo back from the rival's deck into your hand, a generation older. Draw 1 if none waits." },
   { id:"encore",  name:"Encore, Encore", glyph:"🎭", kind:"spell", cost:3, encore:true, text:"Summon an echo copy of your strongest creature. Draw 2 if your court is empty." },
   { id:"courttax", name:"The Court Tax", glyph:"🏛️", kind:"spell", cost:2, shieldTax:4, text:"The rival pays up to 4 shield to you. If they have none, deal 2 damage instead." },
+  { id:"standardbearer", name:"Standard-Bearer", glyph:"🚩", kind:"creature", cost:3, atk:2, hp:5, banner:true, text:"When summoned, allies beside it gain +1 attack. Hold the line, hold the court." },
+  { id:"ghostlandlord", name:"Ghost Landlord", glyph:"👻", kind:"creature", cost:4, atk:3, hp:5, deathHaunt:2, text:"When it falls, it leaves 2 ghosts in its slot. Rent is due from the dead." },
+  { id:"sealkeeper", name:"Seal Keeper", glyph:"🔏", kind:"creature", cost:2, atk:1, hp:4, refreshSeal:true, text:"When summoned, your Seal refreshes — you may seal another card this duel." },
+  { id:"phalanx", name:"Raise the Phalanx", glyph:"🛡️", kind:"spell", cost:2, formationBuff:true, text:"Your creatures gain +1 attack, and +1 more for each with an ally beside it." },
+  { id:"evict", name:"Evict the Ghosts", glyph:"🧹", kind:"spell", cost:2, ghostEvict:true, text:"Clear the ghosts from the rival's slots. Deal 1 damage per ghost cleared; draw 1 if none haunt." },
+  { id:"changeseats", name:"Change Seats", glyph:"🔄", kind:"spell", cost:1, rotateCourt:true, text:"Rotate your court one slot left — new neighbours, new mirrors. Draw 1." },
 ];
 
-// 324 distinct cards: every archetype bent by every house.
+// 378 distinct cards: every archetype bent by every house.
 const ALL_CARDS = [];
 for (const a of ARCHETYPES) for (const h of HOUSES){
   ALL_CARDS.push({
@@ -468,7 +501,11 @@ for (const a of ARCHETYPES) for (const h of HOUSES){
     bloodDraw: a.bloodDraw || 0, onPlayDraw: a.onPlayDraw || 0,
     onPlayPurge: !!a.onPlayPurge, onPlayStealShield: a.onPlayStealShield || 0,
     secondVerse: !!a.secondVerse, recallSpell: !!a.recallSpell,
-    encore: !!a.encore, shieldTax: a.shieldTax || 0, extra: h.extra,
+    encore: !!a.encore, shieldTax: a.shieldTax || 0,
+    banner: !!a.banner, deathHaunt: a.deathHaunt || 0,
+    refreshSeal: !!a.refreshSeal, formationBuff: !!a.formationBuff,
+    ghostEvict: !!a.ghostEvict, rotateCourt: !!a.rotateCourt,
+    extra: h.extra,
     text: a.text + " House gift: " + h.gift + ".",
   });
 }
@@ -483,7 +520,7 @@ const MOONS = [
   { icon:"🌗", name:"Last Quarter",  house:"glass" }, { icon:"🌘", name:"Waning Crescent", house:"thorn" },
 ];
 
-// ---------- 30 rival traits ----------
+// ---------- 36 rival traits ----------
 const TRAITS = [
   { id:"greedy",   name:"Greedy Echo",    text:"Echoes entering their deck cost 1 less." },
   { id:"armored",  name:"Iron Petticoat", text:"Starts with 8 shield." },
@@ -511,13 +548,19 @@ const TRAITS = [
   { id:"house",    name:"The House Always",text:"The court pays your wager only on a win by 10+ health. The house always." },
   { id:"chordbreaker", name:"Chordbreaker", text:"Your House Chords grant no shield. She hears the second verse coming." },
   { id:"bellthief", name:"Bell Thief",     text:"Your Recall Bell is stolen — you cannot ring it this duel." },
-  { id:"taxcollector", name:"Tax Collector", text:"The Court Tax starts on turn 11 instead of turn 13." },
+  { id:"taxcollector", name:"Tax Collector", text:"The Court Tax starts on turn 9 instead of turn 11." },
   { id:"rotshepherd", name:"Rot Shepherd", text:"Your rot bursts deal 3 damage instead of 2. The bloom still flowers." },
   { id:"grandchoir", name:"Grand Choirmaster", text:"Their House Chords also draw a card. The whole choir sings." },
   { id:"finalverse", name:"The Final Verse", text:"Phase two also rings their Recall Bell for free." },
+  { id:"phalanxbreaker", name:"Phalanx Breaker", text:"Your Court Formation grants nothing. She counts your neighbours, then removes them." },
+  { id:"ghosttax", name:"Ghost Tax", text:"When you inherit ghosts, she gains that much shield. Rent on every haunting." },
+  { id:"sealthief", name:"Seal Thief", text:"Your Seal is stolen — you cannot seal a card this duel." },
+  { id:"ghostlandlord", name:"Landlord of Ghosts", text:"Every one of their slots starts haunted by a ghost." },
+  { id:"unsealed", name:"The Unsealed Saint", text:"Their sealed card plays at +4 power instead of +2." },
+  { id:"thirdverse", name:"The Third Verse", text:"Phase two haunts all their empty slots and refreshes their Seal." },
 ];
 
-// ---------- 30 blessings (draft rewards) ----------
+// ---------- 36 blessings (draft rewards) ----------
 const BLESSINGS = [
   "Blessing of Embers: your Ember cards +1 attack this campaign.",
   "Blessing of Tides: draw an extra card on turn 1 of each duel.",
@@ -549,9 +592,15 @@ const BLESSINGS = [
   "Blessing of Encores: your Encore copies gain +1 attack.",
   "Blessing of Taxes Paid: the Court Tax hits you for 1 less.",
   "Blessing of the Second Verse: your Choir grants your court +2 attack.",
+  "Blessing of Formation: your formation strikes gain +1 more attack.",
+  "Blessing of Hauntings: ghosts you inherit grant +1 extra health each.",
+  "Blessing of the Seal: you may seal two cards per duel.",
+  "Blessing of Standards: your Standard-Bearers grant +2 attack.",
+  "Blessing of Evictions: Evict the Ghosts also draws a card.",
+  "Blessing of the Third Verse: Change Seats draws an extra card.",
 ];
 
-// ---------- 8 chapters x 6 rivals = 48 (each chapter ends in a boss) ----------
+// ---------- 9 chapters x 6 rivals = 54 (each chapter ends in a boss) ----------
 const CHAPTERS = [
   { name:"The Foyer of Small Debts", hue:265 },
   { name:"The Greenhouse of Thorns", hue:140 },
@@ -561,6 +610,7 @@ const CHAPTERS = [
   { name:"The Ninth Court Itself",   hue:48  },
   { name:"Beyond the Ninth Court",   hue:190 },
   { name:"The Court of the Second Verse", hue:285 },
+  { name:"The Court of the Third Verse", hue:160 },
 ];
 const RIVAL_NAMES = [
   ["Pippa Ledger","collector of unpaid compliments"],["Old Bram Teacup","he counts every sip you owe"],
@@ -587,10 +637,13 @@ const RIVAL_NAMES = [
   ["The Chordbreaker","she hears your second verse coming"],["The Bell Thief","your recall bell is in his pocket"],
   ["The Tax Collector","the court tax starts early for you"],["Rot Shepherd Anselm","he herds your bursting hand"],
   ["Grand Choirmaster Vale","her chords draw the whole choir"],["YOU, IN THE SECOND VERSE","you, harmonising with yourself"],
+  ["The Phalanx Breaker","she counts your neighbours, then removes them"],["Madame Ghost Tax","rent is due on every haunting"],
+  ["The Seal Thief","your wax is in his pocket"],["Landlord of Ghosts","every slot here is let to the dead"],
+  ["The Unsealed Saint","her seal breaks like thunder"],["YOU, IN THE THIRD VERSE","you, in formation with yourself"],
 ];
 const RIVALS = RIVAL_NAMES.map(([name, title], i) => ({
   index: i, name, title, chapter: Math.floor(i / 6),
-  hp: 14 + Math.floor(i / 6) * 2 + (i % 6) + (i % 6 === 5 ? 3 : 0),
+  hp: 26 + Math.floor(i / 6) * 4 + (i % 6) + (i % 6 === 5 ? 4 : 0),
   trait: i < 42 ? TRAITS[i % 24] : TRAITS[24 + (i - 42)],
   houseBias: HOUSES[i % HOUSES.length].id,
   boss: i % 6 === 5,
@@ -603,12 +656,14 @@ const DIFFICULTIES = {
   court: { label:"⚖️ Court", foeHp:0,  foeShield:0, youShield:0 },
   ninth: { label:"👑 Ninth", foeHp:4,  foeShield:4, youShield:0 },
 };
-const TAX_START_TURN = 12; // court tax from turn 13
+const TAX_START_TURN = 10; // court tax from turn 11
+const GHOST_CAP = 3;       // haunted slots hold at most 3 ghosts
+const SEAL_POWER = 2;      // sealed cards play at +2 power
 </script>
 <script>
 "use strict";
 // ---------- campaign + duel state ----------
-const SAVE_KEY = "echo-court-campaign-v3";
+const SAVE_KEY = "echo-court-campaign-v4";
 let campaign = loadCampaign();
 function loadCampaign(){
   try { const c = JSON.parse(localStorage.getItem(SAVE_KEY)); if (c && c.deck) return c; } catch(e){}
@@ -618,12 +673,13 @@ function loadCampaign(){
 function saveCampaign(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(campaign)); } catch(e){} }
 function hasBlessing(word){ return campaign.blessings.some(b => b.includes(word)); }
 function starterDeck(){
-  // Built around Moon (5), Ember (3), Honey (3) and pairs elsewhere, so the
-  // starter deck can actually sound House Chords from the first duel.
+  // Built around Moon (6), Ember (3), Honey (3) and pairs elsewhere, so the
+  // starter deck can actually sound House Chords from the first duel — and
+  // carries a Standard-Bearer, a Ghost Landlord and Raise the Phalanx.
   return ["moth-ember","fox-ember","bolt-ember","owl-moon","wall-moon",
-          "duelist-moon","recallbell-moon","fade-moon","steal-tide","bellringer-tide",
+          "duelist-moon","recallbell-moon","standardbearer-moon","steal-tide","bellringer-tide",
           "squire-honey","bard-honey","feast-honey","squire-iron","vaultkeeper-iron",
-          "knight-glass","serpent-glass","witch-thorn","cat-grave","verdict-moon"];
+          "knight-glass","phalanx-glass","witch-thorn","ghostlandlord-grave","verdict-moon"];
 }
 function rivalDeck(rival){
   // 18 cards biased to the rival's house, growing teethier each chapter.
@@ -644,37 +700,71 @@ function newDuel(rivalIndex){
     rival, turn: 1, phase: "you", over: false, selected: -1, busy: false,
     you:   { hp: campaign.maxHp, maxHp: campaign.maxHp, shield: diff.youShield, ink: 3, maxInk: 3,
              deck: shuffle(campaign.deck.slice()), hand: [], court: [null,null,null,null],
-             echoesSent: 0, bonusInk: 0, housesThisTurn: [], recallUsed: 0 },
+             echoesSent: 0, bonusInk: 0, housesThisTurn: [], recallUsed: 0,
+             ghosts: [0,0,0,0], sealUsed: 0 },
     foe:   { hp: rival.hp + diff.foeHp, maxHp: rival.hp + diff.foeHp, shield: diff.foeShield, ink: 3, maxInk: 3,
              deck: shuffle(rivalDeck(rival)), hand: [], court: [null,null,null,null],
-             echoesSent: 0, bonusInk: 0, housesThisTurn: [], recallUsed: 0 },
+             echoesSent: 0, bonusInk: 0, housesThisTurn: [], recallUsed: 0,
+             ghosts: [0,0,0,0], sealUsed: 0 },
     log: [], moon: ri(MOONS.length), mirrorUsed: false, inkStolen: false,
     wager: campaign.wager || 0, bossPhase: false, faded: 0, mirrorStrikes: 0,
-    chords: 0, grandChords: 0, recalls: 0,
+    chords: 0, grandChords: 0, recalls: 0, sealMode: false,
+    formationStrikes: 0, ghostsCreated: 0, ghostsConsumed: 0,
+    seals: 0, sealedPlayed: 0,
     taxStart: rival.trait.id === "taxcollector" ? TAX_START_TURN - 2 : TAX_START_TURN,
   };
   if (rival.trait.id === "armored") S.foe.shield += 8;
   if (rival.trait.id === "wagertaker" && S.wager) S.foe.shield += S.wager;
   if (rival.trait.id === "widow") S.you.hp -= 3;
   if (rival.trait.id === "bellthief") S.you.recallUsed = 99; // bell stolen
+  if (rival.trait.id === "sealthief") S.you.sealUsed = 99; // seal stolen
+  if (rival.trait.id === "ghostlandlord") S.foe.ghosts = [1,1,1,1];
   if (hasBlessing("Moon")) S.you.shield += 5;
   if (rival.trait.id === "duelist") placeCreature(S.foe, makeInstance("duelist-moon", 0), 1);
   for (let i = 0; i < 5; i++){ drawCard(S.you); drawCard(S.foe); }
   if (hasBlessing("Tides")) drawCard(S.you);
   if (hasBlessing("Ink")) S.you.ink += 1;
-  log(`⚔ Duel ${rivalIndex + 1} of 48 — <b>${rival.name}</b>, ${rival.title}.${rival.boss ? " <span class=\"gold\">👑 BOSS — phase two at half health.</span>" : ""} <span class=\"gold\">${diff.label}</span>`);
+  log(`⚔ Duel ${rivalIndex + 1} of 54 — <b>${rival.name}</b>, ${rival.title}.${rival.boss ? " <span class=\"gold\">👑 BOSS — phase two at half health.</span>" : ""} <span class=\"gold\">${diff.label}</span>`);
   log(`Trait: <span class="echo">${rival.trait.name}</span> — ${rival.trait.text}`);
   if (S.wager) log(`🃏 The Court's Wager: you staked <b>${S.wager} ♥</b> — win and it pays back double with a wider draft; lose and it keeps it.`);
   if (rival.trait.id === "bellthief") log(`🔔 <span class="hurt">Your Recall Bell has been stolen.</span> No calling echoes home this duel.`);
+  if (rival.trait.id === "sealthief") log(`🔏 <span class="hurt">Your Seal has been stolen.</span> No wax, no patience this duel.`);
+  if (rival.trait.id === "ghostlandlord") log(`👻 Every rival slot starts <b>haunted</b> — their first summons inherit the dead.`);
   log(`The Echo Law is in force: <span class="echo">every card played arms the other deck — and fades by generation.</span>`);
   render();
 }
 function echoInterest(gen){ return gen === 1 ? 1 : gen === 3 ? -1 : 0; }
 function chordLevel(side, house){ return side.housesThisTurn.filter(h => h === house).length; }
+// COURT FORMATION: +1 attack per living ally in an adjacent slot (max +2).
+function formationBonus(court, slot){
+  let bonus = 0;
+  if (slot > 0 && court[slot - 1]) bonus++;
+  if (slot < court.length - 1 && court[slot + 1]) bonus++;
+  return bonus;
+}
+function sealLimit(){ return hasBlessing("Seal") ? 2 : 1; }
+// THE SEALED CARD: wax a hand card — it stops rotting, plays at +2 power,
+// and its echo returns fresh at gen-1. Once per duel (Seal Keeper refreshes).
+function sealCard(side, handIndex, who){
+  const card = side.hand[handIndex];
+  if (!card || card.sealed) return false;
+  card.sealed = true; card.rotPips = 0;
+  side.sealUsed++; S.seals++;
+  log(`🔏 ${who === "you" ? "You seal" : "The rival seals"} <b>${card.name}</b> under court wax — no rot, +${SEAL_POWER} power when played, but its echo will return fresh.`);
+  beep(990, 0.16);
+  return true;
+}
+function toggleSealMode(){
+  if (!S || S.over || S.busy || S.phase !== "you") return;
+  if (S.you.sealUsed >= sealLimit()){ banner("🔏 SEAL ALREADY USED"); return; }
+  S.sealMode = !S.sealMode;
+  banner(S.sealMode ? "🔏 CLICK A CARD TO SEAL" : "SEAL PUT AWAY");
+  render();
+}
 function makeInstance(uid, gen){
   const base = CARD_BY_UID[uid];
   const inst = { ...base, rotPips: 0, echo: gen > 0, gen: gen || 0, curHp: base.hp, sick: true,
-                 id: Math.random().toString(36).slice(2, 8) };
+                 sealed: false, id: Math.random().toString(36).slice(2, 8) };
   const interest = echoInterest(inst.gen);
   if (inst.kind === "creature") inst.atk = Math.max(0, inst.atk + interest);
   if (inst.kind === "spell" && inst.dmg) inst.dmg = Math.max(0, inst.dmg + interest);
@@ -718,8 +808,9 @@ function chordChime(grand){ beep(grand ? 880 : 660, 0.16); setTimeout(() => beep
 // than the card that spawned it, so loans decay instead of compounding.
 function sendEcho(fromSide, toSide, card, who){
   const copies = (S.rival.trait.id === "last" && who === "you") ? 2 : 1;
-  let gen = (card.gen || 0) + 1;
-  if (who === "you" && hasBlessing("Fading")) gen += 1;
+  // A sealed card's echo returns fresh at gen-1 — the price of the wax.
+  let gen = card.sealed ? 1 : (card.gen || 0) + 1;
+  if (!card.sealed && who === "you" && hasBlessing("Fading")) gen += 1;
   for (let i = 0; i < copies; i++){
     const pos = ri(toSide.deck.length + 1);
     toSide.deck.splice(pos, 0, `echo:${gen}:${card.uid}`);
@@ -775,6 +866,12 @@ function killCreature(side, slot, ownerWho){
   log(`☠ <b>${c.name}</b> falls.`);
   // A fallen creature echoes into the OTHER deck — death is also a loan.
   sendEcho(side, ownerWho === "you" ? S.foe : S.you, c, ownerWho);
+  // HAUNTED SLOTS: the fallen leave ghosts behind (Ghost Landlords, two).
+  const left = Math.min(GHOST_CAP - side.ghosts[slot], c.deathHaunt || 1);
+  if (left > 0){
+    side.ghosts[slot] += left; S.ghostsCreated += left;
+    log(`👻 The slot is <b>haunted</b> (${side.ghosts[slot]} ghost${side.ghosts[slot] === 1 ? "" : "s"}) — the next creature summoned there inherits +1/+1 each.`);
+  }
 }
 function houseGift(side, foeSide, card, who){
   switch (card.extra){
@@ -793,7 +890,10 @@ function playCard(side, foeSide, handIndex, slot, who){
   if (!card || card.cost > side.ink) return false;
   if (card.kind === "creature" && (slot < 0 || side.court[slot])) return false;
   side.ink -= card.cost; side.hand.splice(handIndex, 1);
+  if (card.sealed) S.sealedPlayed++;
   const moonBonus = MOONS[S.moon].house === card.house ? 1 : 0;
+  const sealBonus = card.sealed
+    ? (who === "foe" && S.rival.trait.id === "unsealed" ? 4 : SEAL_POWER) : 0;
   // HOUSE CHORDS: a repeat house this turn sounds a chord (+1 power,
   // +1 shield); a third is a grand chord and also draws a card.
   const chord = chordLevel(side, card.house);
@@ -802,10 +902,32 @@ function playCard(side, foeSide, handIndex, slot, who){
   if (chord === 1) S.chords++;
   if (chord >= 2) S.grandChords++;
   if (card.kind === "creature"){
-    const inst = { ...card, curHp: card.hp + moonBonus, atk: card.atk + moonBonus + chordBonus, sick: true };
+    // HAUNTED SLOTS + THE SEAL: ghosts are inherited as +1/+1 each; a
+    // sealed creature arrives stronger, and its echo will return fresh.
+    const ghosts = side.ghosts[slot];
+    side.ghosts[slot] = 0; S.ghostsConsumed += ghosts;
+    const ghostHp = ghosts + (who === "you" && hasBlessing("Hauntings") ? ghosts : 0);
+    const inst = { ...card, curHp: card.hp + moonBonus + ghostHp,
+                   atk: card.atk + moonBonus + chordBonus + ghosts + sealBonus, sick: true };
     placeCreature(side, inst, slot);
-    log(`${who === "you" ? "🂡 You summon" : "🂠 Rival summons"} <b>${card.name}</b> (${inst.atk}/${inst.curHp})${moonBonus ? " 🌕 moon-blessed" : ""}.`);
+    inst.curHp = card.hp + moonBonus + ghostHp; // placeCreature resets to base hp
+    log(`${who === "you" ? "🂡 You summon" : "🂠 Rival summons"} <b>${card.name}</b> (${inst.atk}/${inst.curHp})${moonBonus ? " 🌕 moon-blessed" : ""}${ghosts ? ` 👻 inherits ${ghosts} ghost${ghosts === 1 ? "" : "s"} (+${ghosts}/+${ghostHp})` : ""}${card.sealed ? " 🔏 sealed power" : ""}.`);
+    if (ghosts && who === "you" && S.rival.trait.id === "ghosttax"){
+      S.foe.shield += ghosts;
+      log(`👻 Ghost Tax: Madame collects <b>${ghosts} shield</b> for the haunting.`);
+    }
     beep(who === "you" ? 520 : 330, 0.14);
+    if (card.banner){
+      const buff = (who === "you" && hasBlessing("Standards")) ? 2 : 1;
+      let raised = 0;
+      for (const n of [slot - 1, slot + 1])
+        if (side.court[n]){ side.court[n].atk += buff; raised++; }
+      if (raised) log(`🚩 The Standard-Bearer raises the line: ${raised} neighbour${raised === 1 ? "" : "s"} +${buff} attack.`);
+    }
+    if (card.refreshSeal){
+      if (side.sealUsed > 0 && side.sealUsed < 90) side.sealUsed--;
+      log(`🔏 The Seal Keeper readies fresh wax — ${who === "you" ? "you" : "the rival"} may seal another card.`);
+    }
     if (card.onPlayDraw){ drawCard(side); log(`🛎️ The bell rings — ${who === "you" ? "you draw" : "the rival draws"} a card.`); }
     if (card.onPlayPurge){
       const shreds = (who === "you" && hasBlessing("Vaults")) ? 2 : 1;
@@ -832,18 +954,19 @@ function playCard(side, foeSide, handIndex, slot, who){
   } else {
     log(`${who === "you" ? "✨ You cast" : "✨ Rival casts"} <b>${card.name}</b>.`);
     beep(who === "you" ? 760 : 440, 0.18);
-    let dmg = card.dmg + moonBonus + (card.dmg ? chordBonus : 0);
+    let dmg = card.dmg + moonBonus + (card.dmg ? chordBonus + sealBonus : 0);
     if (card.gamble){ dmg = S.rival.trait.id === "gambler" && who === "foe" ? 5 + ri(2)
       : (hasBlessing("Dice") && who === "you" ? 3 + ri(4) : 1 + ri(6));
-      dmg += chordBonus;
+      dmg += chordBonus + sealBonus;
       log(`🎲 The dice land on <b>${dmg}</b>.`); }
+    if (card.sealed) log(`🔏 The seal breaks — <b>${card.name}</b> plays at +${sealBonus} power, and its echo will return fresh.`);
     if (dmg > 0){
       if (who === "you" && S.rival.trait.id === "mirror" && !S.mirrorUsed){
         S.mirrorUsed = true; log(`🪞 Mirror Skin reflects it back!`); damageHero(S.you, dmg, "you");
       } else damageHero(foeSide, dmg, who === "you" ? "foe" : "you");
     }
-    if (card.heal) healHero(side, card.heal + chordBonus + (who === "you" && hasBlessing("Feasts") ? 2 : 0), who);
-    if (card.shield){ side.shield += card.shield + chordBonus; log(`🧱 +${card.shield + chordBonus} shield.`); }
+    if (card.heal) healHero(side, card.heal + chordBonus + sealBonus + (who === "you" && hasBlessing("Feasts") ? 2 : 0), who);
+    if (card.shield){ side.shield += card.shield + chordBonus + sealBonus; log(`🧱 +${card.shield + chordBonus + sealBonus} shield.`); }
     if (card.draw) for (let i = 0; i < card.draw; i++) drawCard(side);
     if (card.rot){ foeSide.hand.forEach(c => c.rotPips += card.rot);
       log(`🍂 Rot Blessing: the ${who === "you" ? "rival's" : "your"} whole hand festers (+${card.rot} rot).`); }
@@ -870,7 +993,7 @@ function playCard(side, foeSide, handIndex, slot, who){
       const empty = side.court.findIndex(c => !c);
       const strongest = foeSide.court.filter(Boolean).sort((a, b) => b.atk - a.atk)[0];
       if (empty >= 0 && strongest){
-        const copy = { ...strongest, gen: (strongest.gen || 0) + 1, echo: true, rotPips: 0 };
+        const copy = { ...strongest, gen: (strongest.gen || 0) + 1, echo: true, rotPips: 0, sealed: false };
         placeCreature(side, copy, empty);
         log(`🎎 Borrow Their Face: a copy of <b>${strongest.name}</b> takes the court.`);
       } else log(`🎎 Borrow Their Face finds no face to borrow.`);
@@ -887,7 +1010,7 @@ function playCard(side, foeSide, handIndex, slot, who){
       const empty = side.court.findIndex(c => !c);
       const strongest = side.court.filter(Boolean).sort((a, b) => b.atk - a.atk)[0];
       if (empty >= 0 && strongest){
-        const copy = { ...strongest, gen: (strongest.gen || 0) + 1, echo: true, rotPips: 0,
+        const copy = { ...strongest, gen: (strongest.gen || 0) + 1, echo: true, rotPips: 0, sealed: false,
                        atk: strongest.atk + (who === "you" && hasBlessing("Encores") ? 1 : 0) };
         placeCreature(side, copy, empty);
         log(`🎭 Encore: an echo copy of <b>${strongest.name}</b> takes the court.`);
@@ -898,6 +1021,29 @@ function playCard(side, foeSide, handIndex, slot, who){
       foeSide.shield -= paid; side.shield += paid;
       if (paid > 0) log(`🏛️ The Court Tax: the ${who === "you" ? "rival pays" : "you pay"} <b>${paid} shield</b> across the court.`);
       else { log(`🏛️ The Court Tax: no shield to seize — it collects in blood.`); damageHero(foeSide, 2 + chordBonus, who === "you" ? "foe" : "you"); }
+    }
+    if (card.formationBuff){
+      let raised = 0;
+      side.court.forEach((c, i) => {
+        if (c){ c.atk += 1 + (formationBonus(side.court, i) > 0 ? 1 : 0) + sealBonus; raised++; }
+      });
+      log(`🛡️ Raise the Phalanx: ${raised} creature${raised === 1 ? "" : "s"} gain attack — more where allies stand beside them.`);
+    }
+    if (card.ghostEvict){
+      const cleared = foeSide.ghosts.reduce((a, b) => a + b, 0);
+      foeSide.ghosts = [0,0,0,0];
+      if (cleared > 0){
+        log(`🧹 Evict the Ghosts: ${cleared} ghost${cleared === 1 ? "" : "s"} swept from the ${who === "you" ? "rival's" : "your"} slots.`);
+        damageHero(foeSide, cleared + chordBonus + sealBonus, who === "you" ? "foe" : "you");
+      } else { drawCard(side); log(`🧹 Evict the Ghosts finds no haunting — draw a card instead.`); }
+      if (who === "you" && hasBlessing("Evictions")) drawCard(side);
+    }
+    if (card.rotateCourt){
+      // Creatures rotate left; ghosts stay with their slot.
+      side.court = [side.court[1], side.court[2], side.court[3], side.court[0]];
+      drawCard(side);
+      if (who === "you" && hasBlessing("Third Verse")) drawCard(side);
+      log(`🔄 Change Seats: the ${who === "you" ? "your" : "rival's"} court rotates — new neighbours, new mirrors, new formation.`);
     }
     if (who === "foe" && S.rival.trait.id === "choir") healHero(S.foe, 1, "foe");
     if (who === "you" && hasBlessing("Storms")) damageHero(S.foe, 1, "foe");
@@ -920,6 +1066,14 @@ function strikePhase(side, foeSide, who){
   for (let i = 0; i < 4; i++){
     const c = side.court[i]; if (!c || c.sick) continue;
     let atk = c.atk;
+    // COURT FORMATION: allies standing beside the striker add +1 each.
+    let formation = formationBonus(side.court, i);
+    if (who === "you" && S.rival.trait.id === "phalanxbreaker") formation = 0;
+    if (formation > 0){
+      S.formationStrikes++;
+      if (who === "you" && hasBlessing("Formation")) formation += 1;
+      atk += formation;
+    }
     if (who === "foe" && S.rival.trait.id === "berserk" && S.foe.hp * 2 < S.foe.maxHp) atk += 1;
     if (who === "you" && S.rival.trait.id === "frost" && S.turn % 2 === 1) atk = Math.max(0, atk - 1);
     const defender = foeSide.court[i];
@@ -932,7 +1086,7 @@ function strikePhase(side, foeSide, who){
         S.mirrorStrikes++;
       }
       defender.curHp -= atk + resonance; c.curHp -= defender.atk;
-      log(`⚔ <b>${c.name}</b> hits <b>${defender.name}</b> for ${atk + resonance}${resonance ? ` <span class="echo">🪞 mirror +${resonance}</span>` : ""} (takes ${defender.atk} back).`);
+      log(`⚔ <b>${c.name}</b> hits <b>${defender.name}</b> for ${atk + resonance}${formation ? ` <span class="chord">⚔ formation +${formation}</span>` : ""}${resonance ? ` <span class="echo">🪞 mirror +${resonance}</span>` : ""} (takes ${defender.atk} back).`);
       const thorns = defender.extra === "thorns" || (who === "you" && S.rival.trait.id === "gardener");
       if (thorns) c.curHp -= 1;
       if (defender.curHp <= 0) killCreature(foeSide, i, who === "you" ? "foe" : "you");
@@ -946,7 +1100,8 @@ function strikePhase(side, foeSide, who){
 }
 function rotPhase(side, who){
   const bursting = [];
-  side.hand.forEach(c => { c.rotPips += 1; if (c.rotPips >= 3) bursting.push(c); });
+  // A sealed card does not rot: the wax keeps the court waiting.
+  side.hand.forEach(c => { if (c.sealed) return; c.rotPips += 1; if (c.rotPips >= 3) bursting.push(c); });
   for (const c of bursting){
     side.hand.splice(side.hand.indexOf(c), 1);
     // Rot Bloom: the burst flowers — shield and ink from the compost.
@@ -970,6 +1125,15 @@ function startTurn(side, who){
 }
 
 function aiTurn(){
+  // The rival seals once per duel: the best card it cannot play yet, or
+  // one about to rot away — patience priced at a fresh gen-1 echo.
+  if (!S.foe.sealUsed && S.turn >= 2){
+    const candidates = S.foe.hand.map((c, i) => [c, i])
+      .filter(([c]) => !c.sealed && c.cost >= 3 &&
+        (c.cost > S.foe.ink || c.rotPips >= 2 || S.turn >= 6))
+      .sort((a, b) => b[0].cost - a[0].cost || b[0].rotPips - a[0].rotPips);
+    if (candidates.length) sealCard(S.foe, candidates[0][1], "foe");
+  }
   // The rival rings its Recall Bell once, when a real loan waits in your deck.
   if (!S.foe.recallUsed && S.turn >= 3){
     const waiting = S.you.deck.filter(raw => raw.startsWith("echo:")).length;
@@ -995,10 +1159,16 @@ function aiTurn(){
         const spell = playable.find(([c]) => c.kind === "spell");
         if (!spell) break; playCard(S.foe, S.you, spell[1], -1, "foe"); continue;
       }
-      // prefer a mirror pair, else the slot opposite your weakest creature
-      const mirrorSlot = empty.find(i => S.you.court[i] && S.you.court[i].arch === card.arch);
-      const slot = mirrorSlot !== undefined ? mirrorSlot
-        : empty.sort((a, b) => (S.you.court[a] ? S.you.court[a].curHp : -9) - (S.you.court[b] ? S.you.court[b].curHp : -9))[0];
+      // Placement is a duel of three geometries: mirror resonance,
+      // formation neighbours, and haunted slots worth inheriting.
+      const slotScore = i =>
+        (S.you.court[i] && S.you.court[i].arch === card.arch ? 4 : 0) +
+        formationBonus(S.foe.court, i) * 1.5 +
+        // A Standard-Bearer buffs every neighbour it lands beside.
+        (card.banner ? formationBonus(S.foe.court, i) * 2 : 0) +
+        S.foe.ghosts[i] * (card.cost >= 3 ? 2 : 1) +
+        (S.you.court[i] ? Math.max(0, 3 - S.you.court[i].curHp) * 0.4 : 2);
+      const slot = empty.sort((a, b) => slotScore(b) - slotScore(a) || a - b)[0];
       playCard(S.foe, S.you, idx, slot, "foe");
     } else {
       playCard(S.foe, S.you, idx, -1, "foe");
@@ -1062,6 +1232,13 @@ function checkEnd(){
     banner("👑 PHASE TWO"); beep(220, 0.3);
     log(`<span class="gold">👑 ${S.rival.name} enters phase two: +4 health, +6 shield, court +1 attack.</span>`);
     if (S.rival.trait.id === "finalverse") recallStrongest(S.foe, S.you, "foe");
+    if (S.rival.trait.id === "thirdverse"){
+      S.foe.court.forEach((c, i) => {
+        if (!c && S.foe.ghosts[i] < GHOST_CAP){ S.foe.ghosts[i]++; S.ghostsCreated++; }
+      });
+      if (S.foe.sealUsed > 0 && S.foe.sealUsed < 90) S.foe.sealUsed--;
+      log(`👻 <span class="echo">The Third Verse:</span> every empty rival slot is haunted, and their Seal is fresh again.`);
+    }
   }
   if (S.foe.hp <= 0 && S.you.hp <= 0){
     // The tax (or a trade) felled both: the less dead duelist wins.
@@ -1109,17 +1286,18 @@ function cardHTML(card, opts = {}){
   const h = HOUSE_BY_ID[card.house];
   const rot = card.rotPips ? `<div class="rot">${"🍂".repeat(card.rotPips)}</div>` : "";
   const genBadge = card.gen ? `<div class="rot" style="left:7px;right:auto;bottom:auto;top:34px;color:#d8b4fe;font-weight:bold;text-shadow:0 1px 3px #000">gen-${card.gen}${card.gen === 3 ? " 🌫️" : ""}</div>` : "";
+  const sealBadge = card.sealed ? `<div class="sealBadge">🔏 SEALED +${SEAL_POWER}</div>` : "";
   const stats = card.kind === "creature"
     ? `<div class="stats"><span>⚔ ${card.atk}</span><span>♥ ${card.curHp !== undefined && opts.inCourt ? card.curHp : card.hp}</span></div>`
     : `<div class="stats"><span>${card.dmg ? "💥 " + card.dmg : card.heal ? "✚ " + card.heal : card.shield ? "🧱 " + card.shield : "✨"}</span><span>${h.icon}</span></div>`;
-  return `<div class="card ${opts.small ? "small" : ""} ${card.echo ? "echoCard" : ""} ${opts.cls || ""}"
+  return `<div class="card ${opts.small ? "small" : ""} ${card.echo ? "echoCard" : ""} ${card.sealed ? "sealedCard" : ""} ${opts.cls || ""}"
     style="background:linear-gradient(165deg,${h.c2},${h.c1} 70%);border-color:${h.edge};${opts.style || ""}"
     ${opts.attrs || ""}>
     <div class="cost">${card.cost}</div><div class="houseIcon">${h.icon}</div>
     <div class="art" style="background:radial-gradient(80px 55px at 50% 30%, ${h.edge}66, transparent),linear-gradient(180deg,${h.c1},#120a24)">
       <div class="glyph">${card.glyph}</div></div>
     <div class="cname">${card.name}</div>
-    <div class="ctext">${card.text}</div>${genBadge}${rot}${stats}</div>`;
+    <div class="ctext">${card.text}</div>${genBadge}${sealBadge}${rot}${stats}</div>`;
 }
 function portraitSVG(rival){
   // A generated court portrait: every rival gets a face from their seed.
@@ -1159,22 +1337,24 @@ function intentText(){
 }
 function chordBoxHTML(){
   const played = S.you.housesThisTurn;
-  if (S.phase !== "you") return `🎼 <b>Chords</b> — the rival is composing. Their repeat houses will chord too.`;
-  if (!played.length) return `🎼 <b>House Chords</b> — play two cards of one house this turn: the second sounds a chord (+1 power, +1 shield).`;
+  const ghosts = S.you.ghosts.reduce((a, b) => a + b, 0);
+  const verse = `<br>⚔ <b>Formation</b> +1/ally beside · 👻 your slots hold <b>${ghosts} ghost${ghosts === 1 ? "" : "s"}</b> · 🔏 seal ${S.you.sealUsed >= sealLimit() ? "used" : "ready"}`;
+  if (S.phase !== "you") return `🎼 <b>Chords</b> — the rival is composing. Their repeat houses will chord too.${verse}`;
+  if (!played.length) return `🎼 <b>House Chords</b> — play two cards of one house this turn: the second sounds a chord (+1 power, +1 shield).${verse}`;
   const counts = {};
   played.forEach(h => counts[h] = (counts[h] || 0) + 1);
   const parts = Object.entries(counts).map(([h, n]) =>
     `${HOUSE_BY_ID[h].icon} ${HOUSE_BY_ID[h].name} ×${n}${n === 1 ? " — one more chords" : n === 2 ? " — one more is a GRAND CHORD" : " — grand chord sounded"}`);
-  return `🎼 <b>This turn:</b> ${parts.join(" · ")}`;
+  return `🎼 <b>This turn:</b> ${parts.join(" · ")}${verse}`;
 }
 
 function render(){
   if (!S) return;
   const r = S.rival;
-  $("chapterLabel").textContent = `Chapter ${["I","II","III","IV","V","VI","VII","VIII"][r.chapter]} — ${CHAPTERS[r.chapter].name}${r.boss ? " 👑 BOSS" : ""}`;
+  $("chapterLabel").textContent = `Chapter ${["I","II","III","IV","V","VI","VII","VIII","IX"][r.chapter]} — ${CHAPTERS[r.chapter].name}${r.boss ? " 👑 BOSS" : ""}`;
   $("portrait").innerHTML = portraitSVG(r);
   $("rivalName").textContent = r.name;
-  $("rivalTitle").textContent = r.title + ` · duel ${r.index + 1}/48 · ${DIFFICULTIES[campaign.difficulty].label}`;
+  $("rivalTitle").textContent = r.title + ` · duel ${r.index + 1}/54 · ${DIFFICULTIES[campaign.difficulty].label}`;
   $("traitBox").innerHTML = `<b>${r.trait.name}</b> — ${r.trait.text}`;
   $("intentBox").innerHTML = `<b>👁 Intent:</b> ${intentText()}`;
   $("chordBox").innerHTML = chordBoxHTML();
@@ -1185,7 +1365,14 @@ function render(){
     : bellLeft <= 0 ? "🔔 Recall Bell — rung"
     : waiting === 0 ? "🔔 Recall Bell — no echo waits"
     : `🔔 Ring the Recall Bell (${waiting} echo${waiting === 1 ? "" : "es"} waiting)`;
-  $("echoQueue").innerHTML = `🔮 Echoes you armed: <b>${S.you.echoesSent}</b> · hunting you: <b>${S.foe.echoesSent}</b> · 🌫️ faded: <b>${S.faded}</b> · 🪞 mirror strikes: <b>${S.mirrorStrikes}</b>${S.wager ? `<br>🃏 Wager staked: <b>${S.wager} ♥</b>` : ""}<br>House of this rival: ${HOUSE_BY_ID[r.houseBias].icon} ${HOUSE_BY_ID[r.houseBias].name}`;
+  const sealLeft = sealLimit() - S.you.sealUsed;
+  $("sealBtn").disabled = S.over || S.busy || S.phase !== "you" || sealLeft <= 0;
+  $("sealBtn").classList.toggle("armed", !!S.sealMode);
+  $("sealBtn").textContent = S.rival.trait.id === "sealthief" ? "🔏 Seal — stolen!"
+    : sealLeft <= 0 ? "🔏 Seal — used"
+    : S.sealMode ? "🔏 Click a hand card to seal it"
+    : `🔏 Seal a Card (${sealLeft} left)`;
+  $("echoQueue").innerHTML = `🔮 Echoes armed: <b>${S.you.echoesSent}</b> · hunting you: <b>${S.foe.echoesSent}</b> · 🌫️ faded: <b>${S.faded}</b>${S.wager ? ` · 🃏 wager: <b>${S.wager} ♥</b>` : ""}<br>House of this rival: ${HOUSE_BY_ID[r.houseBias].icon} ${HOUSE_BY_ID[r.houseBias].name}`;
   $("rivalHpName").textContent = r.name;
   $("rivalHpNum").textContent = `${Math.max(0, S.foe.hp)} / ${S.foe.maxHp}${S.foe.shield ? " · 🧱" + S.foe.shield : ""}`;
   $("youHpNum").textContent = `${Math.max(0, S.you.hp)} / ${S.you.maxHp}${S.you.shield ? " · 🧱" + S.you.shield : ""}`;
@@ -1207,8 +1394,13 @@ function render(){
       S.you.hand[S.selected].kind === "creature" && !c && S.phase === "you" && !S.busy;
     const foeCard = who === "you" ? S.foe.court[i] : S.you.court[i];
     const mirrorPair = c && foeCard && foeCard.arch === c.arch;
-    return `<div class="slot ${c ? "" : "empty"} ${targetable ? "targetable" : ""} ${mirrorPair ? "mirrorPair" : ""}" data-slot="${i}" data-who="${who}">
-      ${c ? cardHTML(c, { small: true, inCourt: true, cls: "pop", style: c.sick ? "filter:saturate(.75)" : "" }) : ""}</div>`;
+    const ghosts = side.ghosts[i];
+    const formation = c ? formationBonus(side.court, i) : 0;
+    return `<div class="slot ${c ? "" : "empty"} ${targetable ? "targetable" : ""} ${mirrorPair ? "mirrorPair" : ""} ${!c && ghosts ? "haunted" : ""}" data-slot="${i}" data-who="${who}"
+      title="${!c && ghosts ? `Haunted slot: summon here to inherit ${ghosts} ghost${ghosts === 1 ? "" : "s"} (+${ghosts}/+${ghosts})` : formation ? `Formation: strikes for +${formation} with allies beside it` : ""}">
+      ${formation ? `<div class="formationBadge">⚔ formation +${formation}</div>` : ""}
+      ${c ? cardHTML(c, { small: true, inCourt: true, cls: "pop", style: c.sick ? "filter:saturate(.75)" : "" }) : ""}
+      ${!c && ghosts ? `<div class="ghostBadge">${"👻".repeat(ghosts)} +${ghosts}/+${ghosts}</div>` : ""}</div>`;
   }).join("");
   $("rivalSlots").innerHTML = slotHTML(S.foe, "foe");
   $("youSlots").innerHTML = slotHTML(S.you, "you");
@@ -1220,7 +1412,7 @@ function render(){
   $("hand").innerHTML = S.you.hand.map((c, i) => {
     const angle = (i - (n - 1) / 2) * 4.2, lift = Math.abs(i - (n - 1) / 2) * 7;
     const willChord = S.phase === "you" && chordLevel(S.you, c.house) >= 1;
-    return cardHTML(c, { attrs: `data-hand="${i}" title="${c.name} — ${c.text}${willChord ? " 🎼 Will sound a chord!" : ""}"`,
+    return cardHTML(c, { attrs: `data-hand="${i}" title="${c.name} — ${c.text}${willChord ? " 🎼 Will sound a chord!" : ""}${c.sealed ? " 🔏 Sealed: no rot, +2 power, echo returns fresh." : ""}${S.sealMode && !c.sealed ? " 🔏 Click to seal this card." : ""}"`,
       cls: (c.cost > S.you.ink || S.phase !== "you" ? "unplayable" : "") + (S.selected === i ? " selected" : "") + (willChord ? " chordGlow" : ""),
       style: `transform:rotate(${angle}deg) translateY(${lift - 26}px);z-index:${10 + i}` });
   }).join("") || `<div style="color:var(--dim);padding:60px">Your hand is empty. The court waits.</div>`;
@@ -1233,15 +1425,25 @@ function render(){
   $("chordCount").textContent = S.chords + S.grandChords;
   $("recallCount").textContent = S.recalls;
   $("winsCount").textContent = campaign.wins;
+  $("formationCount").textContent = S.formationStrikes;
+  $("ghostCount").textContent = S.ghostsConsumed;
+  $("sealCount").textContent = S.seals;
   $("courtNote").textContent = S.phase === "you" ? "your move" : "rival is thinking…";
-  $("handLabel").textContent = S.phase === "you" && S.you.housesThisTurn.length
+  $("handLabel").textContent = S.sealMode
+    ? "🔏 Click a card to seal it — no rot, +2 power, fresh echo"
+    : S.phase === "you" && S.you.housesThisTurn.length
     ? "Your hand — glowing cards will sound a chord 🎼"
-    : "Your hand — play it, or watch it rot";
+    : "Your hand — play it, seal it, or watch it rot";
   $("endTurn").disabled = S.phase !== "you" || S.busy || S.over;
 }
 function onHandClick(i){
   if (!S || S.over || S.busy || S.phase !== "you") return;
   const card = S.you.hand[i]; if (!card) return;
+  if (S.sealMode){
+    if (card.sealed){ banner("🔏 ALREADY SEALED"); return; }
+    if (sealCard(S.you, i, "you")){ S.sealMode = false; banner("🔏 SEALED"); render(); }
+    return;
+  }
   if (card.cost > S.you.ink){ banner("NOT ENOUGH INK ◆"); return; }
   if (card.kind === "spell"){
     if (playCard(S.you, S.foe, i, -1, "you")){ S.selected = -1; render(); }
@@ -1253,11 +1455,11 @@ function onHandClick(i){
 // ---------- overlays: menu / draft / codex / end ----------
 function buildMenu(){
   $("chapterMap").innerHTML = CHAPTERS.map((ch, ci) => `
-    <div class="chapter"><div class="cn">${["I","II","III","IV","V","VI","VII","VIII"][ci]} · ${ch.name.replace("The ","")}</div>
+    <div class="chapter"><div class="cn">${["I","II","III","IV","V","VI","VII","VIII","IX"][ci]} · ${ch.name.replace("The ","")}</div>
     <div class="dots">${RIVALS.filter(r => r.chapter === ci).map(r =>
       `<div class="dot ${r.index < campaign.rivalIndex ? "done" : r.index === campaign.rivalIndex ? "now" : ""}" title="${r.name}">${r.index < campaign.rivalIndex ? "✓" : r.index + 1}</div>`).join("")}
     </div></div>`).join("");
-  const strip = ["judge-moon","phoenix-ember","choir-honey","vaultkeeper-iron","recallbell-moon","courttax-grave","encore-thorn","debtcollector-storm","sphinx-glass"];
+  const strip = ["judge-moon","ghostlandlord-grave","standardbearer-ember","sealkeeper-moon","phalanx-iron","evict-thorn","changeseats-tide","choir-honey","sphinx-glass"];
   document.querySelectorAll(".wagerBtn").forEach(el =>
     el.classList.toggle("sel", parseInt(el.dataset.wager, 10) === (campaign.wager || 0)));
   document.querySelectorAll(".diffBtn").forEach(el =>
@@ -1265,14 +1467,14 @@ function buildMenu(){
   $("menuStrip").innerHTML = strip.map((uid, i) =>
     cardHTML(CARD_BY_UID[uid], { small: true, style: `--r:${(i - 4) * 5}deg;--y:${Math.abs(i - 4) * 6}px` })).join("");
   $("startBtn").textContent = campaign.rivalIndex > 0
-    ? `⚔ Continue — duel ${campaign.rivalIndex + 1}: ${RIVALS[Math.min(campaign.rivalIndex, 47)].name}` : "⚔ Enter the Court";
+    ? `⚔ Continue — duel ${campaign.rivalIndex + 1}: ${RIVALS[Math.min(campaign.rivalIndex, 53)].name}` : "⚔ Enter the Court";
 }
 function showDraft(){
   const blessing = pick(BLESSINGS.filter(b => !campaign.blessings.includes(b))) || pick(BLESSINGS);
   // A won wager widens the draft from 3 choices to 4.
   const choices = shuffle(ALL_CARDS.filter(c => c.cost >= 2).slice()).slice(0, S.wager ? 4 : 3);
   $("draftTitle").textContent = `🏆 ${S.rival.name} defeated — claim a card`;
-  $("draftText").innerHTML = `Duel ${campaign.rivalIndex + 1} of 48 won · your deck grows to ${campaign.deck.length + 1} cards.${S.wager ? " 🃏 Wager won — choose from 4." : ""}<br>Choose one. Whatever you win with, the next rival inherits as an echo.`;
+  $("draftText").innerHTML = `Duel ${campaign.rivalIndex + 1} of 54 won · your deck grows to ${campaign.deck.length + 1} cards.${S.wager ? " 🃏 Wager won — choose from 4." : ""}<br>Choose one. Whatever you win with, the next rival inherits as an echo.`;
   $("draftBlessing").innerHTML = `✨ Also granted: <b style="color:var(--gold2)">${blessing}</b>`;
   $("draftRow").innerHTML = choices.map((c, i) => cardHTML(c, { attrs: `data-draft="${i}"` })).join("");
   document.querySelectorAll("[data-draft]").forEach(el => el.addEventListener("click", () => {
@@ -1299,7 +1501,7 @@ function buildCodex(){
     (codexHouse === "all" || c.house === codexHouse) &&
     (codexKind === "all" || c.kind === codexKind) &&
     (!q || (c.name + " " + c.text).toLowerCase().includes(q)));
-  $("codexCount").textContent = `showing ${shown.length} of 324`;
+  $("codexCount").textContent = `showing ${shown.length} of 378`;
   $("codexGrid").innerHTML = shown.map(c => {
     const h = HOUSE_BY_ID[c.house];
     return `<div class="miniCard" style="background:linear-gradient(165deg,${h.c2},${h.c1});border-color:${h.edge}" title="${c.name} — ${c.text}">
@@ -1311,7 +1513,7 @@ function showEnd(wonCampaign){
   const last = campaign.rivalIndex >= RIVALS.length - 1;
   if (wonCampaign && last){
     $("endTitle").textContent = "👑 THE COURT IS YOURS";
-    $("endText").innerHTML = "48 rivals bowed. The final echo was you, harmonising with yourself — and you out-sang every verse.<br>Every card you ever cast is still out there, fading in someone's deck.";
+    $("endText").innerHTML = "54 rivals bowed. The final echo was you, in formation with yourself — and you out-sang every verse.<br>Every card you ever cast is still out there, fading in someone's deck; every slot you emptied is still haunted.";
     $("endBtn").textContent = "Play again — new campaign";
     $("endBtn").onclick = () => { localStorage.removeItem(SAVE_KEY); campaign = loadCampaign();
       $("endOverlay").classList.remove("show"); buildMenu(); $("menuOverlay").classList.add("show"); };
@@ -1325,6 +1527,8 @@ function showEnd(wonCampaign){
     [campaign.wins, "duels won"], [S.you.echoesSent + S.foe.echoesSent, "echoes armed"],
     [S.chords + S.grandChords, "chords sounded"], [S.recalls, "recall bells"],
     [S.mirrorStrikes, "mirror strikes"], [S.faded, "echoes faded"],
+    [S.formationStrikes, "formation strikes"], [S.ghostsConsumed, "ghosts inherited"],
+    [S.seals, "cards sealed"],
     [S.turn, "turns"], [campaign.deck.length, "cards in deck"],
   ].map(([v, k]) => `<div class="bs"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
   $("endOverlay").classList.add("show");
@@ -1332,6 +1536,7 @@ function showEnd(wonCampaign){
 // ---------- wiring ----------
 $("endTurn").addEventListener("click", endYourTurn);
 $("recallBtn").addEventListener("click", ringRecall);
+$("sealBtn").addEventListener("click", toggleSealMode);
 $("codexBtn").addEventListener("click", () => { buildCodex(); $("codexOverlay").classList.add("show"); });
 $("menuCodexBtn").addEventListener("click", () => { buildCodex(); $("codexOverlay").classList.add("show"); });
 $("codexClose").addEventListener("click", () => $("codexOverlay").classList.remove("show"));
@@ -1364,6 +1569,7 @@ document.addEventListener("keydown", e => {
   if (e.target && e.target.tagName === "INPUT") return;
   if (e.key === " " || e.key === "Enter"){ e.preventDefault(); endYourTurn(); }
   if (e.key === "r" || e.key === "R") ringRecall();
+  if (e.key === "s" || e.key === "S") toggleSealMode();
   if (e.key === "h" || e.key === "H") $("helpOverlay").classList.toggle("show");
   if (e.key === "Escape"){ $("codexOverlay").classList.remove("show"); $("helpOverlay").classList.remove("show"); }
   const n = parseInt(e.key, 10);
@@ -1377,33 +1583,42 @@ const shot = params.get("shot");
 if (shot === "menu" || !shot){ $("menuOverlay").classList.add("show"); }
 if (shot === "duel" || shot === "draft" || shot === "codex"){
   // Stage a real late duel by actually playing through the game rules:
-  // the chapter VIII boss on Ninth difficulty, a staked wager, a mirror
-  // pair of Judges, a chord already sounded, and a fading gen-3 echo.
-  campaign.rivalIndex = 47;
+  // the chapter IX boss on Ninth difficulty, a staked wager, a formation
+  // line with a Standard-Bearer, haunted slots on both sides, a sealed
+  // Judge waiting in hand, a chord already sounded, a fading gen-3 echo.
+  campaign.rivalIndex = 53;
   campaign.wager = 8;
   campaign.difficulty = "ninth";
-  newDuel(47); // YOU, IN THE SECOND VERSE — final boss
-  S.you.ink = 8; S.you.maxInk = 8; S.turn = 12; S.moon = 4;
+  newDuel(53); // YOU, IN THE THIRD VERSE — final boss
+  S.you.ink = 8; S.you.maxInk = 8; S.turn = 10; S.moon = 4;
   const give = (side, uid, gen) => side.hand.push(makeInstance(uid, gen || 0));
   S.you.hand = []; S.foe.hand = [];
-  ["judge-moon","choir-honey","recallbell-moon","courttax-grave","encore-thorn","vaultkeeper-iron"].forEach(u => give(S.you, u));
+  ["standardbearer-moon","knight-glass","wall-moon","ghostlandlord-grave",
+   "judge-moon","phalanx-glass","evict-thorn"].forEach(u => give(S.you, u));
   give(S.you, "bolt-ember", 3); // a gen-3 echo, weakened by decay
-  S.you.hand[4].rotPips = 2; S.you.hand[5].rotPips = 1;
+  S.you.hand[6].rotPips = 1;
   ["judge-iron","knight-iron","cat-grave","feast-honey","owl-tide","moth-ember"].forEach(u => give(S.foe, u));
-  playCard(S.you, S.foe, 0, 1, "you");           // summon The Ninth Judge (Moon)
-  S.you.ink = 8; playCard(S.you, S.foe, 1, -1, "you"); // Recall Bell — Moon again: CHORD
-  S.foe.ink = 8; playCard(S.foe, S.you, 0, 1, "foe");  // rival Judge — mirror pair!
-  S.foe.ink = 8; playCard(S.foe, S.you, 0, 2, "foe");  // rival knight
+  playCard(S.you, S.foe, 0, 1, "you");            // Standard-Bearer takes slot 2
+  S.you.ink = 8; playCard(S.you, S.foe, 0, 2, "you"); // Knight beside it — FORMATION
+  S.you.ink = 8; playCard(S.you, S.foe, 0, -1, "you"); // Wall of Names — Moon again: CHORD
+  sealCard(S.you, 1, "you");                      // seal The Ninth Judge in hand
+  S.foe.ink = 8; playCard(S.foe, S.you, 0, 1, "foe");  // rival Judge
+  S.foe.ink = 8; playCard(S.foe, S.you, 0, 2, "foe");  // rival Knight — mirror pair!
+  S.foe.ink = 8; playCard(S.foe, S.you, 0, 3, "foe");  // rival Thief of Bells
   S.you.court.forEach(c => { if (c) c.sick = false; });
   S.foe.court.forEach(c => { if (c) c.sick = false; });
-  S.you.shield = 7; S.foe.shield = 3; S.you.hp = 29; S.foe.hp = 16;
+  // The dead of earlier turns still haunt both courts.
+  S.you.ghosts = [2, 0, 0, 1]; S.foe.ghosts = [1, 0, 0, 0];
+  S.you.shield = 7; S.foe.shield = 3; S.you.hp = 29; S.foe.hp = 24;
   S.you.ink = 5; S.selected = 0; S.you.echoesSent = 14; S.foe.echoesSent = 11;
-  S.faded = 3; S.mirrorStrikes = 2;
-  log(`<span class="echo">🪞 Mirror pair:</span> your Judge faces yourself — strike for +2 resonance.`);
-  log(`<span class="echo">🌫️ Echo gen-3:</span> <b>Ember Borrowed Lightning</b> returns weakened — one more echo and it dissolves.`);
+  S.faded = 3; S.mirrorStrikes = 2; S.formationStrikes = 6;
+  S.ghostsCreated = 9; S.ghostsConsumed = 4;
+  log(`<span class="chord">⚔ Formation:</span> your Standard-Bearer and Knight stand together — both strike for +1.`);
+  log(`👻 <b>Haunted slots:</b> summon the Ghost Landlord into the glowing grave to inherit +2/+2.`);
+  log(`🔏 Your Judge is <b>sealed</b> — no rot, +2 power when played, but its echo returns fresh.`);
   log(`🏛️ The Court Tax begins next round. Finish the verse.`);
   render();
-  if (shot === "draft"){ S.foe.hp = 0; campaign.wins = 47; showDraft(); }
+  if (shot === "draft"){ S.foe.hp = 0; campaign.wins = 53; showDraft(); }
   if (shot === "codex"){ buildCodex(); $("codexOverlay").classList.add("show"); }
 }
 </script>
