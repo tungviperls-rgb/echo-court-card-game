@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ECHO COURT — 216 cards that arm your enemy</title>
+<title>ECHO COURT — 270 cards that arm your enemy, and fade</title>
 <style>
   :root{
     --ink:#f3e9d2; --dim:#b9a888; --gold:#e8b64c; --gold2:#ffdf8e; --blood:#e05252;
@@ -218,7 +218,7 @@
 <body>
 <div id="app">
   <div id="topbar">
-    <div id="logo">ECHO COURT<small>216 CARDS · 36 RIVALS · 6 CHAPTERS</small></div>
+    <div id="logo">ECHO COURT<small>270 CARDS · 42 RIVALS · 7 CHAPTERS · 7 BOSSES</small></div>
     <div class="hpwrap">
       <div class="k"><span id="rivalHpName">Rival</span><span id="rivalHpNum"></span></div>
       <div class="hpbar"><div class="hpfill" id="rivalHpFill"></div></div>
@@ -230,7 +230,7 @@
       <div class="k"><span>You, the Echo-Thief</span><span id="youHpNum"></span></div>
       <div class="hpbar"><div class="hpfill" id="youHpFill"></div></div>
     </div>
-    <button class="btn" id="codexBtn">Codex 216</button>
+    <button class="btn" id="codexBtn">Codex 270</button>
     <button class="btn" id="menuBtn">Court</button>
   </div>
 
@@ -263,7 +263,7 @@
         <div class="countBox"><div class="v" id="winsCount">0</div><div class="k">Duels won</div></div>
       </div>
       <button class="btn big" id="endTurn">End Turn ⚔ Strike</button>
-      <div id="hint">Click a card, then a glowing slot. <b>Every card you play echoes into the rival's deck</b> — and theirs into yours, returning with <b>+1 attack interest</b>. Cards left in hand <b>rot</b>: at 3 🍂 they burst for 2 damage to you.</div>
+      <div id="hint">Click a card, then a glowing slot. <b>Every card you play echoes into the rival's deck</b> — gen-1 returns <b>+1 attack</b>, gen-3 weakened, gen-4 <b>fades away</b>. Face your own archetype for <b>🪞 Mirror +2</b>. Cards left in hand <b>rot</b>: at 3 🍂 they burst for 2 damage — then <b>bloom</b> for +3 shield, +1 ink.</div>
     </div>
   </div>
 
@@ -276,17 +276,23 @@
 
 <div class="overlay" id="menuOverlay"><div class="sheet">
   <h1>ECHO COURT</h1>
-  <div class="tagline">A duel of <span class="n">216 cards</span> across <span class="n">9 houses</span> and <span class="n">6 chapters</span> against <span class="n">36 rivals</span> —<br>
-  where <b>every card you play is copied into your enemy's deck</b>, and comes back to hunt you.</div>
+  <div class="tagline">A duel of <span class="n">270 cards</span> across <span class="n">9 houses</span> and <span class="n">7 chapters</span> against <span class="n">42 rivals</span> and <span class="n">7 bosses</span> —<br>
+  where <b>every card you play is copied into your enemy's deck</b>, comes back to hunt you — and slowly fades.</div>
   <div class="rules">
-    <div class="rule"><b>🔮 The Echo Law</b>Cast a spell or lose a creature and an <span class="echo">Echo copy</span> shuffles into the rival's deck. Their cards echo into yours. Your best card is a loan — it returns with interest: <span class="echo">+1 attack</span>, wearing an ECHO ribbon.</div>
-    <div class="rule"><b>🍂 The Rot</b>Cards unplayed in hand gain a rot pip each turn. At 3 pips a card <span class="echo">bursts</span> for 2 damage to its holder. Hoarding is a slow suicide; tempo is survival.</div>
-    <div class="rule"><b>🌕 The Turning Moon</b>Eight moon phases rotate every turn, blessing one house with +1 power. Time your Ember moths for the Ember moon — or feed the rival a card whose moon has passed.</div>
+    <div class="rule"><b>🔮 The Echo Law + Decay</b>Cast a spell or lose a creature and an <span class="echo">Echo copy</span> shuffles into the rival's deck. Gen-1 returns <span class="echo">+1 attack</span>, gen-2 plain, gen-3 weakened, gen-4 <span class="echo">dissolves</span> and heals its holder. Feed them cheap cards; dilute the loan.</div>
+    <div class="rule"><b>🍂 Rot, in Bloom</b>Cards unplayed in hand gain a rot pip each turn. At 3 pips a card <span class="echo">bursts</span> for 2 damage — then blooms: <span class="echo">+3 shield, +1 ink</span> next turn. Hoarding is a gamble now.</div>
+    <div class="rule"><b>🪞 Mirror Court + 🃏 Wager</b>A creature striking its own archetype across the court resonates for <span class="echo">+2</span> — placement is a duel of mirrors. Stake campaign health below: win and the court pays it back double with a wider draft.</div>
   </div>
   <div id="chapterMap"></div>
+  <div class="menuBtns" id="wagerBtns">
+    <span style="align-self:center;color:var(--dim)">🃏 Court's Wager:</span>
+    <button class="btn wagerBtn" data-wager="0">No stake</button>
+    <button class="btn wagerBtn" data-wager="4">Stake 4 ♥</button>
+    <button class="btn wagerBtn" data-wager="8">Stake 8 ♥</button>
+  </div>
   <div class="menuBtns">
     <button class="btn big" id="startBtn">⚔ Enter the Court</button>
-    <button class="btn" id="menuCodexBtn">Browse all 216 cards</button>
+    <button class="btn" id="menuCodexBtn">Browse all 270 cards</button>
     <button class="btn" id="resetBtn">New campaign</button>
   </div>
   <div id="menuStrip"></div>
@@ -300,8 +306,8 @@
 </div></div>
 
 <div class="overlay" id="codexOverlay"><div class="sheet">
-  <h2>📜 The Codex — all 216 cards</h2>
-  <div class="tagline" style="font-size:14px">24 archetypes × 9 houses. Every house bends the same card a different way.</div>
+  <h2>📜 The Codex — all 270 cards</h2>
+  <div class="tagline" style="font-size:14px">30 archetypes × 9 houses. Every house bends the same card a different way.</div>
   <div id="codexGrid"></div>
   <div class="menuBtns"><button class="btn big" id="codexClose">Back to the duel</button></div>
 </div></div>
@@ -315,9 +321,11 @@
 <script>
 "use strict";
 /* ================= ECHO COURT =================
-   The Echo Law: every card you play is copied into your enemy's deck.
-   24 archetypes x 9 houses = 216 distinct cards. 36 rivals, 6 chapters,
-   18 rival traits, 18 blessings, 8 moon phases, and the Rot.          */
+   The Echo Law: every card you play is copied into your enemy's deck —
+   and Echo Decay fades it by generation until it dissolves.
+   30 archetypes x 9 houses = 270 distinct cards. 42 rivals, 7 chapters,
+   7 bosses with a phase two, 24 rival traits, 24 blessings, 8 moon
+   phases, Rot Bloom, the Mirror Court, and the Court's Wager.          */
 
 // ---------- deterministic RNG (seeded; ?seed= for reproducible duels) ----------
 const params = new URLSearchParams(location.search);
@@ -341,7 +349,7 @@ const HOUSES = [
   { id:"storm", name:"Storm", icon:"⚡", c1:"#3a2a6e", c2:"#6a3df0", edge:"#d0a8ff", gift:"1 damage to a random foe", atk:0, hp:0, extra:"zap" },
 ];
 
-// ---------- the 24 archetypes (14 creatures, 10 spells) ----------
+// ---------- the 30 archetypes (17 creatures, 13 spells) ----------
 const ARCHETYPES = [
   { id:"moth",    name:"Lantern Moth",   glyph:"🦋", kind:"creature", cost:1, atk:2, hp:1, text:"A moth that carries other people's light." },
   { id:"squire",  name:"Teacup Squire",  glyph:"🍵", kind:"creature", cost:1, atk:1, hp:3, text:"Sworn to defend the last warm cup." },
@@ -367,9 +375,15 @@ const ARCHETYPES = [
   { id:"swap",    name:"Trade Faces",    glyph:"🎭", kind:"spell", cost:3, swap:true, text:"Swap your shield with the rival's. Masks off." },
   { id:"echo2",   name:"Double Echo",    glyph:"🔮", kind:"spell", cost:3, echoStorm:2, text:"Two random cards from your deck echo into the rival's — then draw 2." },
   { id:"verdict", name:"Final Verdict",  glyph:"📜", kind:"spell", cost:6, dmg:9, text:"Deal 9 damage to the rival. No appeal. (It echoes.)" },
+  { id:"undertaker", name:"Echo Undertaker", glyph:"🪦", kind:"creature", cost:4, atk:3, hp:6, text:"He buries echoes. They do not stay buried." },
+  { id:"bellringer", name:"Bellringer Nun", glyph:"🛎️", kind:"creature", cost:2, atk:1, hp:4, onPlayDraw:1, text:"Ring once for the living. Draw a card." },
+  { id:"sphinx", name:"Court Sphinx", glyph:"🦁", kind:"creature", cost:5, atk:6, hp:6, text:"Answer her riddle, or she answers yours." },
+  { id:"fade",   name:"Let It Fade",    glyph:"🌫️", kind:"spell", cost:2, fade:true, text:"Every echo in the rival's deck fades one generation." },
+  { id:"borrowface", name:"Borrow Their Face", glyph:"🎎", kind:"spell", cost:3, mirrorCopy:true, text:"Summon a copy of the rival's strongest creature." },
+  { id:"stakes", name:"Raise the Stakes", glyph:"🃏", kind:"spell", cost:1, bloodDraw:3, text:"Lose 3 health. Draw 3 cards. The court loves a wager." },
 ];
 
-// 216 distinct cards: every archetype bent by every house.
+// 270 distinct cards: every archetype bent by every house.
 const ALL_CARDS = [];
 for (const a of ARCHETYPES) for (const h of HOUSES){
   ALL_CARDS.push({
@@ -378,7 +392,8 @@ for (const a of ARCHETYPES) for (const h of HOUSES){
     cost: a.cost, atk: (a.atk || 0) + h.atk, hp: Math.max(1, (a.hp || 0) + h.hp),
     dmg: a.dmg || 0, heal: a.heal || 0, shield: a.shield || 0, draw: a.draw || 0,
     rot: a.rot || 0, dmgAll: a.dmgAll || 0, gamble: !!a.gamble, swap: !!a.swap,
-    echoStorm: a.echoStorm || 0, extra: h.extra,
+    echoStorm: a.echoStorm || 0, fade: !!a.fade, mirrorCopy: !!a.mirrorCopy,
+    bloodDraw: a.bloodDraw || 0, onPlayDraw: a.onPlayDraw || 0, extra: h.extra,
     text: a.text + " House gift: " + h.gift + ".",
   });
 }
@@ -393,7 +408,7 @@ const MOONS = [
   { icon:"🌗", name:"Last Quarter",  house:"glass" }, { icon:"🌘", name:"Waning Crescent", house:"thorn" },
 ];
 
-// ---------- 18 rival traits ----------
+// ---------- 24 rival traits ----------
 const TRAITS = [
   { id:"greedy",   name:"Greedy Echo",    text:"Echoes entering their deck cost 1 less." },
   { id:"armored",  name:"Iron Petticoat", text:"Starts with 8 shield." },
@@ -413,9 +428,15 @@ const TRAITS = [
   { id:"feast",    name:"Endless Feast",  text:"Heals 2 at the start of their turn." },
   { id:"judge",    name:"Friend of Judges",text:"Their Ninth Judge costs 3 less." },
   { id:"last",     name:"The Last Echo",  text:"Every echo you send returns twice. Yes, twice." },
+  { id:"shepherd", name:"Decay Shepherd", text:"Echoes in their deck fade half as fast — they keep their interest." },
+  { id:"wagertaker",name:"Wager Taker",   text:"If you staked health, they start with that much shield." },
+  { id:"mirrordrunk",name:"Mirror Drunk", text:"Their mirror strikes resonate for +4 instead of +2." },
+  { id:"bloomeater",name:"Bloom Eater",   text:"Your rot blooms grant no shield. The flowers are eaten." },
+  { id:"fadedsaint",name:"Faded Saint",   text:"When an echo dissolves in their deck, they heal 3 instead of 1." },
+  { id:"house",    name:"The House Always",text:"The court pays your wager only on a win by 10+ health. The house always." },
 ];
 
-// ---------- 18 blessings (draft rewards) ----------
+// ---------- 24 blessings (draft rewards) ----------
 const BLESSINGS = [
   "Blessing of Embers: your Ember cards +1 attack this campaign.",
   "Blessing of Tides: draw an extra card on turn 1 of each duel.",
@@ -435,9 +456,15 @@ const BLESSINGS = [
   "Blessing of Judges: your Final Verdict costs 2 less.",
   "Blessing of Cats: your first creature each duel costs 0.",
   "Blessing of the Court: +1 shield whenever an echo arms the rival.",
+  "Blessing of Fading: echoes you send arrive one generation older.",
+  "Blessing of Mirrors II: your mirror strikes resonate for +3.",
+  "Blessing of Blooms: your rot blooms grant +5 shield.",
+  "Blessing of Stakes: winning a wager heals 4 extra campaign health.",
+  "Blessing of Undertakers: dissolved echoes in your deck heal 3.",
+  "Blessing of Sphinxes: your Court Sphinxes cost 2 less.",
 ];
 
-// ---------- 6 chapters x 6 rivals = 36 ----------
+// ---------- 7 chapters x 6 rivals = 42 (each chapter ends in a boss) ----------
 const CHAPTERS = [
   { name:"The Foyer of Small Debts", hue:265 },
   { name:"The Greenhouse of Thorns", hue:140 },
@@ -445,6 +472,7 @@ const CHAPTERS = [
   { name:"The Kitchen of Storms",    hue:32  },
   { name:"The Chapel of Mirrors",    hue:320 },
   { name:"The Ninth Court Itself",   hue:48  },
+  { name:"Beyond the Ninth Court",   hue:190 },
 ];
 const RIVAL_NAMES = [
   ["Pippa Ledger","collector of unpaid compliments"],["Old Bram Teacup","he counts every sip you owe"],
@@ -464,35 +492,40 @@ const RIVAL_NAMES = [
   ["The Twin Thief","he steals the other one"],["Bishop Backwards","his sermons run in reverse"],
   ["The First Echo","the card that started it all"],["Queen of Returned Things","nothing given is gone"],
   ["The Ninth Judge","the court rises"],["Herald of Rot","he announces your decay"],
-  ["The Moon's Landlord","rent is due in echoes"],["YOU, FROM LAST TURN","the final rival is your own echo"],
+  ["The Moon's Landlord","rent is due in echoes"],["YOU, FROM LAST TURN","the rival is your own echo"],
+  ["The Fading Archivist","he files echoes under 'gone'"],["Madame Wager","she bets health she has not lost yet"],
+  ["The Mirror Drunk","he toasts his reflection nightly"],["Sister Bloom","her rot flowers on schedule"],
+  ["The Pale Undertaker","every echo gets a plot"],["YOU, FROM EVERY TURN","all of you, at once, armed"],
 ];
 const RIVALS = RIVAL_NAMES.map(([name, title], i) => ({
   index: i, name, title, chapter: Math.floor(i / 6),
-  hp: 22 + Math.floor(i / 6) * 6 + (i % 6) * 2,
+  hp: 18 + Math.floor(i / 6) * 3 + (i % 6) * 2 + (i % 6 === 5 ? 3 : 0),
   trait: TRAITS[i % TRAITS.length],
   houseBias: HOUSES[i % HOUSES.length].id,
+  boss: i % 6 === 5,
   seed: 7000 + i * 131,
 }));
 </script>
 <script>
 "use strict";
 // ---------- campaign + duel state ----------
-const SAVE_KEY = "echo-court-campaign-v1";
+const SAVE_KEY = "echo-court-campaign-v2";
 let campaign = loadCampaign();
 function loadCampaign(){
   try { const c = JSON.parse(localStorage.getItem(SAVE_KEY)); if (c && c.deck) return c; } catch(e){}
-  return { rivalIndex: 0, wins: 0, deck: starterDeck(), blessings: [], maxHp: 30 };
+  return { rivalIndex: 0, wins: 0, deck: starterDeck(), blessings: [], maxHp: 32, wager: 0 };
 }
 function saveCampaign(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(campaign)); } catch(e){} }
 function starterDeck(){
-  // 18 cards: a tour of the houses, built to teach the Echo Law the hard way.
+  // 20 cards: a tour of the houses, built to teach the Echo Law the hard way.
   return ["moth-ember","moth-tide","squire-iron","squire-honey","fox-storm","owl-moon",
           "knight-glass","witch-thorn","bard-honey","cat-grave","bolt-ember","wall-moon",
-          "feast-honey","steal-tide","curse-grave","duelist-moon","serpent-glass","gamble-storm"];
+          "feast-honey","steal-tide","undertaker-grave","duelist-moon","serpent-glass","gamble-storm",
+          "bellringer-tide","fade-moon"];
 }
 function rivalDeck(rival){
   // 18 cards biased to the rival's house, growing teethier each chapter.
-  const pool = ALL_CARDS.filter(c => c.cost <= 2 + rival.chapter + 2);
+  const pool = ALL_CARDS.filter(c => c.cost <= Math.min(7, rival.chapter + 4));
   const deck = [];
   while (deck.length < 18){
     const c = rng() < 0.45 ? pick(pool.filter(x => x.house === rival.houseBias)) : pick(pool);
@@ -507,32 +540,48 @@ function newDuel(rivalIndex){
   S = {
     rival, turn: 1, phase: "you", over: false, selected: -1, busy: false,
     you:   { hp: campaign.maxHp, maxHp: campaign.maxHp, shield: 0, ink: 3, maxInk: 3,
-             deck: shuffle(campaign.deck.slice()), hand: [], court: [null,null,null,null], echoesSent: 0 },
+             deck: shuffle(campaign.deck.slice()), hand: [], court: [null,null,null,null], echoesSent: 0, bonusInk: 0 },
     foe:   { hp: rival.hp, maxHp: rival.hp, shield: 0, ink: 3, maxInk: 3,
-             deck: shuffle(rivalDeck(rival)), hand: [], court: [null,null,null,null], echoesSent: 0 },
+             deck: shuffle(rivalDeck(rival)), hand: [], court: [null,null,null,null], echoesSent: 0, bonusInk: 0 },
     log: [], moon: ri(MOONS.length), mirrorUsed: false, inkStolen: false,
+    wager: campaign.wager || 0, bossPhase: false, faded: 0, mirrorStrikes: 0,
   };
   if (rival.trait.id === "armored") S.foe.shield = 8;
+  if (rival.trait.id === "wagertaker" && S.wager) S.foe.shield += S.wager;
   if (rival.trait.id === "widow") S.you.hp -= 3;
   if (campaign.blessings.some(b => b.includes("Moon"))) S.you.shield += 5;
   if (rival.trait.id === "duelist") placeCreature(S.foe, makeInstance("duelist-moon", false), 1);
   for (let i = 0; i < 5; i++){ drawCard(S.you); drawCard(S.foe); }
   if (campaign.blessings.some(b => b.includes("Tides"))) drawCard(S.you);
-  log(`⚔ Duel ${rivalIndex + 1} of 36 — <b>${rival.name}</b>, ${rival.title}.`);
+  log(`⚔ Duel ${rivalIndex + 1} of 42 — <b>${rival.name}</b>, ${rival.title}.${rival.boss ? " <span class=\"gold\">👑 BOSS — phase two at half health.</span>" : ""}`);
   log(`Trait: <span class="echo">${rival.trait.name}</span> — ${rival.trait.text}`);
-  log(`The Echo Law is in force: <span class="echo">every card played arms the other deck.</span>`);
+  if (S.wager) log(`🃏 The Court's Wager: you staked <b>${S.wager} ♥</b> — win and it pays back double with a wider draft; lose and it keeps it.`);
+  log(`The Echo Law is in force: <span class="echo">every card played arms the other deck — and fades by generation.</span>`);
   render();
 }
-function makeInstance(uid, isEcho){
+function echoInterest(gen){ return gen === 1 ? 1 : gen === 3 ? -1 : 0; }
+function makeInstance(uid, gen){
   const base = CARD_BY_UID[uid];
-  return { ...base, rotPips: 0, echo: !!isEcho, curHp: base.hp, sick: true, id: Math.random().toString(36).slice(2, 8) };
+  const inst = { ...base, rotPips: 0, echo: gen > 0, gen: gen || 0, curHp: base.hp, sick: true,
+                 id: Math.random().toString(36).slice(2, 8) };
+  const interest = echoInterest(inst.gen);
+  if (inst.kind === "creature") inst.atk = Math.max(0, inst.atk + interest);
+  if (inst.kind === "spell" && inst.dmg) inst.dmg = Math.max(0, inst.dmg + interest);
+  return inst;
 }
 function drawCard(side){
   if (!side.deck.length){ side.hp -= 1; return null; } // decking out bleeds
   const raw = side.deck.pop();
-  const isEcho = raw.startsWith("echo:");
-  const inst = makeInstance(isEcho ? raw.slice(5) : raw, isEcho);
-  if (isEcho && inst.kind === "creature") inst.atk += 1; // echoes return with interest
+  const m = raw.match(/^echo:(\d+):(.+)$/);
+  if (m && parseInt(m[1], 10) >= 4){
+    // A gen-4 echo has faded past memory: it dissolves and heals its holder.
+    S.faded++;
+    const heal = (side === S.foe && S.rival.trait.id === "fadedsaint") ? 3 : 1;
+    side.hp = Math.min(side.maxHp, side.hp + heal);
+    log(`🌫️ A faded echo dissolves — ${side === S.you ? "you heal" : "the rival heals"} ${heal}.`);
+    return null;
+  }
+  const inst = makeInstance(m ? m[2] : raw, m ? parseInt(m[1], 10) : 0);
   side.hand.push(inst); return inst;
 }
 function log(html){ S.log.push(html); if (S.log.length > 40) S.log.shift(); }
@@ -551,17 +600,21 @@ function beep(freq, dur){ try {
   o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
 } catch(e){} }
 
-// THE ECHO LAW — the heart of the game.
+// THE ECHO LAW — the heart of the game. Each echo is one generation older
+// than the card that spawned it, so loans decay instead of compounding.
 function sendEcho(fromSide, toSide, card, who){
   const copies = (S.rival.trait.id === "last" && who === "you") ? 2 : 1;
+  const gen = (card.gen || 0) + 1;
   for (let i = 0; i < copies; i++){
     const pos = ri(toSide.deck.length + 1);
-    toSide.deck.splice(pos, 0, "echo:" + card.uid);
+    toSide.deck.splice(pos, 0, `echo:${gen}:${card.uid}`);
   }
   fromSide.echoesSent += copies;
   if (who === "you" && S.rival.trait.id === "banker") S.foe.shield += 2;
   if (who === "foe" && campaign.blessings.some(b => b.includes("Court"))) S.you.shield += 1;
-  log(`<span class="echo">🔮 Echo:</span> <b>${card.name}</b> shuffles into ${who === "you" ? "the rival's" : "your"} deck${copies > 1 ? " — twice!" : ""}.`);
+  const fate = gen === 1 ? "+1 attack interest" : gen === 2 ? "no interest" :
+               gen === 3 ? "weakened by decay" : "it will dissolve on the draw";
+  log(`<span class="echo">🔮 Echo gen-${gen}:</span> <b>${card.name}</b> shuffles into ${who === "you" ? "the rival's" : "your"} deck (${fate})${copies > 1 ? " — twice!" : ""}.`);
 }
 function damageHero(side, n, who){
   const blocked = Math.min(side.shield, n); side.shield -= blocked; side.hp -= (n - blocked);
@@ -603,6 +656,7 @@ function playCard(side, foeSide, handIndex, slot, who){
     placeCreature(side, inst, slot);
     log(`${who === "you" ? "🂡 You summon" : "🂠 Rival summons"} <b>${card.name}</b> (${inst.atk}/${inst.curHp})${moonBonus ? " 🌕 moon-blessed" : ""}.`);
     beep(who === "you" ? 520 : 330, 0.14);
+    if (card.onPlayDraw){ drawCard(side); log(`🛎️ The bell rings — ${who === "you" ? "you draw" : "the rival draws"} a card.`); }
   } else {
     log(`${who === "you" ? "✨ You cast" : "✨ Rival casts"} <b>${card.name}</b>.`);
     beep(who === "you" ? 760 : 440, 0.18);
@@ -626,8 +680,33 @@ function playCard(side, foeSide, handIndex, slot, who){
     if (card.swap){ [side.shield, foeSide.shield] = [foeSide.shield, side.shield];
       log(`🎭 Trade Faces: shields swapped (${side.shield} ↔ ${foeSide.shield}).`); }
     if (card.echoStorm){ for (let i = 0; i < card.echoStorm; i++)
-        if (side.deck.length) sendEcho(side, foeSide, CARD_BY_UID[side.deck[ri(side.deck.length)].replace("echo:", "")], who);
+        if (side.deck.length){ const raw = side.deck[ri(side.deck.length)];
+          const m = raw.match(/^echo:(\d+):(.+)$/);
+          sendEcho(side, foeSide, makeInstance(m ? m[2] : raw, m ? parseInt(m[1], 10) : 0), who); }
       drawCard(side); drawCard(side); }
+    if (card.fade){
+      let aged = 0;
+      foeSide.deck = foeSide.deck.map(raw => {
+        const m = raw.match(/^echo:(\d+):(.+)$/);
+        if (!m) return raw; aged++;
+        return `echo:${parseInt(m[1], 10) + 1}:${m[2]}`;
+      });
+      log(`🌫️ Let It Fade: ${aged} echo${aged === 1 ? "" : "es"} in the ${who === "you" ? "rival's" : "your"} deck age a generation.`);
+    }
+    if (card.mirrorCopy){
+      const empty = side.court.findIndex(c => !c);
+      const strongest = foeSide.court.filter(Boolean).sort((a, b) => b.atk - a.atk)[0];
+      if (empty >= 0 && strongest){
+        const copy = { ...strongest, gen: (strongest.gen || 0) + 1, echo: true, rotPips: 0 };
+        placeCreature(side, copy, empty);
+        log(`🎎 Borrow Their Face: a copy of <b>${strongest.name}</b> takes the court.`);
+      } else log(`🎎 Borrow Their Face finds no face to borrow.`);
+    }
+    if (card.bloodDraw){
+      damageHero(side, 3, who);
+      for (let i = 0; i < card.bloodDraw; i++) drawCard(side);
+      log(`🃏 Raise the Stakes: 3 health for ${card.bloodDraw} cards.`);
+    }
     if (who === "foe" && S.rival.trait.id === "choir") healHero(S.foe, 1, "foe");
     if (who === "you" && campaign.blessings.some(b => b.includes("Storms"))) damageHero(S.foe, 1, "foe");
     sendEcho(side, foeSide, card, who); // spells echo the moment they are cast
@@ -643,8 +722,14 @@ function strikePhase(side, foeSide, who){
     if (who === "you" && S.rival.trait.id === "frost" && S.turn % 2 === 1) atk = Math.max(0, atk - 1);
     const defender = foeSide.court[i];
     if (defender){
-      defender.curHp -= atk; c.curHp -= defender.atk;
-      log(`⚔ <b>${c.name}</b> hits <b>${defender.name}</b> for ${atk} (takes ${defender.atk} back).`);
+      // Mirror Court resonance: striking your own archetype across the court.
+      let resonance = 0;
+      if (defender.arch === c.arch){
+        resonance = (who === "foe" && S.rival.trait.id === "mirrordrunk") ? 4 : 2;
+        S.mirrorStrikes++;
+      }
+      defender.curHp -= atk + resonance; c.curHp -= defender.atk;
+      log(`⚔ <b>${c.name}</b> hits <b>${defender.name}</b> for ${atk + resonance}${resonance ? ` <span class="echo">🪞 mirror +${resonance}</span>` : ""} (takes ${defender.atk} back).`);
       const thorns = defender.extra === "thorns" || (who === "you" && S.rival.trait.id === "gardener");
       if (thorns) c.curHp -= 1;
       if (defender.curHp <= 0) killCreature(foeSide, i, who === "you" ? "foe" : "you");
@@ -661,13 +746,17 @@ function rotPhase(side, who){
   side.hand.forEach(c => { c.rotPips += 1; if (c.rotPips >= 3) bursting.push(c); });
   for (const c of bursting){
     side.hand.splice(side.hand.indexOf(c), 1);
-    log(`🍂 <b>${c.name}</b> bursts with rot — ${who === "you" ? "you take" : "rival takes"} 2 damage!`);
+    // Rot Bloom: the burst flowers — shield and ink from the compost.
+    const eaten = who === "you" && S.rival.trait.id === "bloomeater";
+    if (!eaten) side.shield += 3;
+    side.bonusInk = (side.bonusInk || 0) + 1;
+    log(`🍂 <b>${c.name}</b> bursts with rot — ${who === "you" ? "you take" : "rival takes"} 2 damage, then 🌸 blooms: ${eaten ? "shield eaten, " : "+3 shield, "}+1 ink next turn.`);
     damageHero(side, 2, who);
   }
 }
 function startTurn(side, who){
   side.maxInk = Math.min(8, side.maxInk + (S.turn > 1 ? 1 : 0));
-  side.ink = side.maxInk;
+  side.ink = side.maxInk + (side.bonusInk || 0); side.bonusInk = 0;
   side.court.forEach(c => { if (c) c.sick = false; });
   drawCard(side);
   if (who === "foe" && S.rival.trait.id === "hoarder") drawCard(side);
@@ -732,6 +821,15 @@ function endYourTurn(){
 }
 function checkEnd(){
   if (!S || S.over) return;
+  // Boss phase two: at half health the chapter boss heals, shields up,
+  // and its whole court gains +1 attack. Once per duel.
+  if (S.rival.boss && !S.bossPhase && S.foe.hp > 0 && S.foe.hp * 2 <= S.foe.maxHp){
+    S.bossPhase = true;
+    S.foe.hp = Math.min(S.foe.maxHp, S.foe.hp + 4); S.foe.shield += 6;
+    S.foe.court.forEach(c => { if (c) c.atk += 1; });
+    banner("👑 PHASE TWO"); beep(220, 0.3);
+    log(`<span class="gold">👑 ${S.rival.name} enters phase two: +4 health, +6 shield, court +1 attack.</span>`);
+  }
   if (S.foe.hp <= 0){ S.over = true; onWin(); }
   else if (S.you.hp <= 0){ S.over = true; onLose(); }
 }
@@ -740,12 +838,26 @@ function onWin(){
   const last = campaign.rivalIndex >= RIVALS.length - 1;
   banner("🏆 VICTORY");
   log(`<span class="gold">🏆 ${S.rival.name} bows. The court applauds — and keeps your cards.</span>`);
+  if (S.wager){
+    const houseWins = S.rival.trait.id === "house" && S.you.hp < 10;
+    if (houseWins) log(`🃏 The House Always: you won by less than 10 health, so the court keeps your ${S.wager} ♥ stake.`);
+    else {
+      campaign.maxHp += S.wager;
+      log(`🃏 Wager won: the court pays your ${S.wager} ♥ stake back with ${S.wager} more — max health ${campaign.maxHp}, and a wider draft.`);
+    }
+    saveCampaign();
+  }
   render();
   setTimeout(() => { if (last) showEnd(true); else showDraft(); }, 1200);
 }
 function onLose(){
   banner("💀 DEFEATED");
   log(`<span class="hurt">💀 The court keeps your echoes. ${S.rival.name} remains.</span>`);
+  if (S.wager){
+    campaign.maxHp = Math.max(20, campaign.maxHp - S.wager);
+    log(`🃏 Wager lost: the court keeps your ${S.wager} ♥ stake — max health ${campaign.maxHp}.`);
+    saveCampaign();
+  }
   render();
   setTimeout(() => showEnd(false), 1200);
 }
@@ -757,6 +869,7 @@ const $ = id => document.getElementById(id);
 function cardHTML(card, opts = {}){
   const h = HOUSE_BY_ID[card.house];
   const rot = card.rotPips ? `<div class="rot">${"🍂".repeat(card.rotPips)}</div>` : "";
+  const genBadge = card.gen ? `<div class="rot" style="left:7px;right:auto;bottom:auto;top:34px;color:#d8b4fe;font-weight:bold;text-shadow:0 1px 3px #000">gen-${card.gen}${card.gen === 3 ? " 🌫️" : ""}</div>` : "";
   const stats = card.kind === "creature"
     ? `<div class="stats"><span>⚔ ${card.atk}</span><span>♥ ${card.curHp !== undefined && opts.inCourt ? card.curHp : card.hp}</span></div>`
     : `<div class="stats"><span>${card.dmg ? "💥 " + card.dmg : card.heal ? "✚ " + card.heal : card.shield ? "🧱 " + card.shield : "✨"}</span><span>${h.icon}</span></div>`;
@@ -767,7 +880,7 @@ function cardHTML(card, opts = {}){
     <div class="art" style="background:radial-gradient(80px 55px at 50% 30%, ${h.edge}66, transparent),linear-gradient(180deg,${h.c1},#120a24)">
       <div class="glyph">${card.glyph}</div></div>
     <div class="cname">${card.name}</div>
-    <div class="ctext">${card.text}</div>${rot}${stats}</div>`;
+    <div class="ctext">${card.text}</div>${genBadge}${rot}${stats}</div>`;
 }
 function portraitSVG(rival){
   // A generated court portrait: every rival gets a face from their seed.
@@ -808,13 +921,13 @@ function intentText(){
 function render(){
   if (!S) return;
   const r = S.rival;
-  $("chapterLabel").textContent = `Chapter ${["I","II","III","IV","V","VI"][r.chapter]} — ${CHAPTERS[r.chapter].name}`;
+  $("chapterLabel").textContent = `Chapter ${["I","II","III","IV","V","VI","VII"][r.chapter]} — ${CHAPTERS[r.chapter].name}${r.boss ? " 👑 BOSS" : ""}`;
   $("portrait").innerHTML = portraitSVG(r);
   $("rivalName").textContent = r.name;
-  $("rivalTitle").textContent = r.title + ` · duel ${r.index + 1}/36`;
+  $("rivalTitle").textContent = r.title + ` · duel ${r.index + 1}/42`;
   $("traitBox").innerHTML = `<b>${r.trait.name}</b> — ${r.trait.text}`;
   $("intentBox").innerHTML = `<b>👁 Intent:</b> ${intentText()}`;
-  $("echoQueue").innerHTML = `🔮 Echoes you armed: <b>${S.you.echoesSent}</b> · echoes hunting you: <b>${S.foe.echoesSent}</b><br>House of this rival: ${HOUSE_BY_ID[r.houseBias].icon} ${HOUSE_BY_ID[r.houseBias].name}`;
+  $("echoQueue").innerHTML = `🔮 Echoes you armed: <b>${S.you.echoesSent}</b> · hunting you: <b>${S.foe.echoesSent}</b> · 🌫️ faded: <b>${S.faded}</b> · 🪞 mirror strikes: <b>${S.mirrorStrikes}</b>${S.wager ? `<br>🃏 Wager staked: <b>${S.wager} ♥</b>` : ""}<br>House of this rival: ${HOUSE_BY_ID[r.houseBias].icon} ${HOUSE_BY_ID[r.houseBias].name}`;
   $("rivalHpName").textContent = r.name;
   $("rivalHpNum").textContent = `${Math.max(0, S.foe.hp)} / ${S.foe.maxHp}${S.foe.shield ? " · 🧱" + S.foe.shield : ""}`;
   $("youHpNum").textContent = `${Math.max(0, S.you.hp)} / ${S.you.maxHp}${S.you.shield ? " · 🧱" + S.you.shield : ""}`;
@@ -870,11 +983,13 @@ function onHandClick(i){
 // ---------- overlays: menu / draft / codex / end ----------
 function buildMenu(){
   $("chapterMap").innerHTML = CHAPTERS.map((ch, ci) => `
-    <div class="chapter"><div class="cn">${["I","II","III","IV","V","VI"][ci]} · ${ch.name.replace("The ","")}</div>
+    <div class="chapter"><div class="cn">${["I","II","III","IV","V","VI","VII"][ci]} · ${ch.name.replace("The ","")}</div>
     <div class="dots">${RIVALS.filter(r => r.chapter === ci).map(r =>
       `<div class="dot ${r.index < campaign.rivalIndex ? "done" : r.index === campaign.rivalIndex ? "now" : ""}" title="${r.name}">${r.index < campaign.rivalIndex ? "✓" : r.index + 1}</div>`).join("")}
     </div></div>`).join("");
-  const strip = ["judge-moon","phoenix-ember","serpent-glass","witch-thorn","fox-storm","owl-tide","knight-iron","cat-grave","moth-honey"];
+  const strip = ["judge-moon","phoenix-ember","sphinx-glass","undertaker-grave","fade-moon","borrowface-thorn","stakes-storm","bellringer-tide","moth-honey"];
+  document.querySelectorAll(".wagerBtn").forEach(el =>
+    el.style.outline = parseInt(el.dataset.wager, 10) === (campaign.wager || 0) ? "2px solid var(--gold2)" : "");
   $("menuStrip").innerHTML = strip.map((uid, i) =>
     cardHTML(CARD_BY_UID[uid], { small: true, style: `--r:${(i - 4) * 5}deg;--y:${Math.abs(i - 4) * 6}px` })).join("");
   $("startBtn").textContent = campaign.rivalIndex > 0
@@ -882,9 +997,10 @@ function buildMenu(){
 }
 function showDraft(){
   const blessing = pick(BLESSINGS.filter(b => !campaign.blessings.includes(b))) || pick(BLESSINGS);
-  const choices = shuffle(ALL_CARDS.filter(c => c.cost >= 2).slice()).slice(0, 3);
+  // A won wager widens the draft from 3 choices to 4.
+  const choices = shuffle(ALL_CARDS.filter(c => c.cost >= 2).slice()).slice(0, S.wager ? 4 : 3);
   $("draftTitle").textContent = `🏆 ${S.rival.name} defeated — claim a card`;
-  $("draftText").innerHTML = `Duel ${campaign.rivalIndex + 1} of 36 won · your deck grows to ${campaign.deck.length + 1} cards.<br>Choose one. Whatever you win with, the next rival inherits as an echo.`;
+  $("draftText").innerHTML = `Duel ${campaign.rivalIndex + 1} of 42 won · your deck grows to ${campaign.deck.length + 1} cards.${S.wager ? " 🃏 Wager won — choose from 4." : ""}<br>Choose one. Whatever you win with, the next rival inherits as an echo.`;
   $("draftBlessing").innerHTML = `✨ Also granted: <b style="color:var(--gold2)">${blessing}</b>`;
   $("draftRow").innerHTML = choices.map((c, i) => cardHTML(c, { attrs: `data-draft="${i}"` })).join("");
   document.querySelectorAll("[data-draft]").forEach(el => el.addEventListener("click", () => {
@@ -898,8 +1014,8 @@ function showDraft(){
   $("draftOverlay").classList.add("show");
 }
 function buildCodex(){
-  // First 96 of the 216 (8 houses shown in full view; scroll-free dense grid).
-  $("codexGrid").innerHTML = ALL_CARDS.slice(0, 96).map(c => {
+  // First 108 of the 270 (scroll-free dense grid; hover any card for its text).
+  $("codexGrid").innerHTML = ALL_CARDS.slice(0, 108).map(c => {
     const h = HOUSE_BY_ID[c.house];
     return `<div class="miniCard" style="background:linear-gradient(165deg,${h.c2},${h.c1});border-color:${h.edge}" title="${c.name} — ${c.text}">
       <div class="g">${c.glyph}</div><div class="nm">${c.name}</div>
@@ -910,7 +1026,7 @@ function showEnd(wonCampaign){
   const last = campaign.rivalIndex >= RIVALS.length - 1;
   if (wonCampaign && last){
     $("endTitle").textContent = "👑 THE COURT IS YOURS";
-    $("endText").innerHTML = "36 rivals bowed. The final echo was yourself — and you outplayed her.<br>Every card you ever cast is still out there, waiting in someone's deck.";
+    $("endText").innerHTML = "42 rivals bowed. The final echo was all of you at once — and you outplayed every one.<br>Every card you ever cast is still out there, fading in someone's deck.";
     $("endBtn").textContent = "Play again — new campaign";
     $("endBtn").onclick = () => { localStorage.removeItem(SAVE_KEY); campaign = loadCampaign();
       $("endOverlay").classList.remove("show"); buildMenu(); $("menuOverlay").classList.add("show"); };
@@ -936,6 +1052,9 @@ $("startBtn").addEventListener("click", () => { $("menuOverlay").classList.remov
   newDuel(campaign.rivalIndex); banner("DUEL " + (campaign.rivalIndex + 1)); });
 $("resetBtn").addEventListener("click", () => { localStorage.removeItem(SAVE_KEY);
   campaign = loadCampaign(); buildMenu(); });
+document.querySelectorAll(".wagerBtn").forEach(el => el.addEventListener("click", () => {
+  campaign.wager = parseInt(el.dataset.wager, 10); saveCampaign(); buildMenu();
+}));
 document.addEventListener("keydown", e => {
   if (e.key === " " || e.key === "Enter"){ e.preventDefault(); endYourTurn(); }
   const n = parseInt(e.key, 10);
@@ -947,26 +1066,31 @@ newDuel(campaign.rivalIndex);
 const shot = params.get("shot");
 if (shot === "menu" || !shot){ $("menuOverlay").classList.add("show"); }
 if (shot === "duel" || shot === "draft" || shot === "codex"){
-  // Stage a real mid-duel by actually playing turns through the game rules.
-  campaign.rivalIndex = Math.max(campaign.rivalIndex, 7);
-  newDuel(7);
-  S.you.ink = 8; S.you.maxInk = 8; S.turn = 5; S.moon = 4;
-  const give = (side, uid) => side.hand.push(makeInstance(uid, false));
+  // Stage a real mid-duel by actually playing turns through the game rules:
+  // a chapter boss, a staked wager, mirror pairs, and fading gen-3 echoes.
+  campaign.rivalIndex = Math.max(campaign.rivalIndex, 11);
+  campaign.wager = 8;
+  newDuel(11); // Widow Wisteria, chapter II boss
+  S.you.ink = 8; S.you.maxInk = 8; S.turn = 6; S.moon = 4;
+  const give = (side, uid, gen) => side.hand.push(makeInstance(uid, gen || 0));
   S.you.hand = []; S.foe.hand = [];
-  ["judge-moon","phoenix-ember","bolt-glass","witch-thorn","steal-tide","curse-grave"].forEach(u => give(S.you, u));
+  ["judge-moon","sphinx-glass","fade-moon","borrowface-thorn","stakes-storm","undertaker-grave"].forEach(u => give(S.you, u));
+  give(S.you, "bolt-ember", 3); // a gen-3 echo, weakened by decay
   S.you.hand[4].rotPips = 2; S.you.hand[5].rotPips = 1;
-  ["serpent-storm","knight-iron","cat-grave","feast-honey","owl-tide","moth-ember"].forEach(u => give(S.foe, u));
+  ["judge-iron","knight-iron","cat-grave","feast-honey","owl-tide","moth-ember"].forEach(u => give(S.foe, u));
   playCard(S.you, S.foe, 0, 1, "you");           // summon The Ninth Judge
-  S.you.ink = 8; playCard(S.you, S.foe, 0, 2, "you"); // Ash Phoenix
-  S.foe.ink = 8; playCard(S.foe, S.you, 0, 1, "foe");           // rival serpent
-  playCard(S.foe, S.you, 0, 2, "foe");                          // rival knight
+  S.you.ink = 8; playCard(S.you, S.foe, 0, 2, "you"); // Court Sphinx
+  S.foe.ink = 8; playCard(S.foe, S.you, 0, 1, "foe");           // rival Judge — mirror pair!
+  S.foe.ink = 8; playCard(S.foe, S.you, 0, 2, "foe");           // rival knight
   S.you.court.forEach(c => { if (c) c.sick = false; });
   S.foe.court.forEach(c => { if (c) c.sick = false; });
-  S.you.shield = 6; S.foe.shield = 3; S.you.hp = 24; S.foe.hp = 19;
-  S.you.ink = 5; S.selected = 1; S.you.echoesSent = 7; S.foe.echoesSent = 5;
-  log(`<span class="echo">🔮 Echo:</span> <b>Ember Borrowed Lightning</b> shuffles into the rival's deck.`);
+  S.you.shield = 6; S.foe.shield = 3; S.you.hp = 26; S.foe.hp = 14;
+  S.you.ink = 5; S.selected = 1; S.you.echoesSent = 9; S.foe.echoesSent = 7;
+  S.faded = 2; S.mirrorStrikes = 1;
+  log(`<span class="echo">🪞 Mirror strike:</span> your Judge resonates against hers for +2.`);
+  log(`<span class="echo">🌫️ Echo gen-3:</span> <b>Ember Borrowed Lightning</b> returns weakened — one more echo and it dissolves.`);
   render();
-  if (shot === "draft"){ S.foe.hp = 0; campaign.wins = 7; showDraft(); }
+  if (shot === "draft"){ S.foe.hp = 0; campaign.wins = 11; showDraft(); }
   if (shot === "codex"){ buildCodex(); $("codexOverlay").classList.add("show"); }
 }
 </script>
