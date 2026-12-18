@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ECHO COURT — 432 cards that arm your enemy, and fade</title>
+<title>ECHO COURT — 486 cards that arm your enemy, and fade</title>
 <style>
   :root{
     --ink:#f3e9d2; --dim:#b9a888; --gold:#e8b64c; --gold2:#ffdf8e; --blood:#e05252;
@@ -90,11 +90,12 @@
   #chordBox{margin-top:5px; font-size:11.5px; line-height:1.35; background:rgba(255,215,110,.10);
     border:1px solid rgba(255,215,110,.5); border-radius:9px; padding:5px 7px;}
   #chordBox b{color:var(--chord);}
-  #leftPanel{padding:8px 10px;}
-  #leftPanel #portrait{height:46px;}
-  #leftPanel #traitBox, #leftPanel #intentBox, #leftPanel #chordBox{font-size:11px; line-height:1.3; padding:4px 6px;}
-  #courtBtns{display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:6px;}
-  #courtBtns .btn{font-size:11.5px; padding:6px 3px; letter-spacing:.2px; line-height:1.25;}
+  #leftPanel{padding:7px 10px;}
+  #leftPanel #portrait{height:38px;}
+  #leftPanel #traitBox, #leftPanel #intentBox, #leftPanel #chordBox{font-size:10.5px; line-height:1.25; padding:3px 6px;}
+  #courtBtns{display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:5px;}
+  #courtBtns .btn{font-size:11px; padding:4px 3px; letter-spacing:.2px; line-height:1.2;}
+  #ledgerBtn{grid-column:span 2;}
   #sealBtn.armed{outline:2px solid var(--ghost); color:var(--ghost);
     box-shadow:0 0 16px rgba(159,232,255,.5);}
   /* battlefield */
@@ -119,6 +120,13 @@
     font-size:11.5px; font-weight:bold; color:#1c1030; background:var(--chord);
     border-radius:10px; padding:1px 8px; z-index:6; white-space:nowrap;
     box-shadow:0 2px 8px rgba(0,0,0,.5); pointer-events:none;}
+  .slot.spotlit{border-color:#ffe9a8; border-style:solid;
+    background:radial-gradient(200px 140px at 50% 0%, rgba(255,214,110,.5), rgba(60,40,10,.55));
+    box-shadow:inset 0 0 34px rgba(255,214,110,.45), 0 0 20px rgba(255,214,110,.35);}
+  .slot .spotlightBadge{position:absolute; bottom:5px; left:50%; transform:translateX(-50%);
+    font-size:11px; font-weight:bold; color:#2a1a05; background:#ffe9a8;
+    border-radius:10px; padding:1px 8px; z-index:6; white-space:nowrap;
+    box-shadow:0 2px 8px rgba(0,0,0,.5); pointer-events:none;}
   #midline{display:flex; align-items:center; gap:12px; padding:0 6px;}
   #midline .mrule{flex:1; height:1px; align-self:center; background:linear-gradient(90deg,transparent,var(--line),transparent);}
   #moonPhase{font-size:13px; color:var(--gold2); letter-spacing:1px; white-space:nowrap;
@@ -130,17 +138,17 @@
     text-shadow:0 0 30px rgba(232,182,76,.8), 0 4px 0 #5e4212; opacity:0; transition:all .25s; white-space:nowrap;}
   #banner.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
   /* right panel */
-  #log{font-size:11.5px; line-height:1.45; color:var(--dim); height:84px; overflow:hidden;
+  #log{font-size:11px; line-height:1.35; color:var(--dim); height:62px; overflow:hidden;
     display:flex; flex-direction:column; justify-content:flex-end;}
   #log div b{color:var(--ink);} #log .echo{color:var(--echo);} #log .hurt{color:var(--bad);}
   #log .heal{color:var(--good);} #log .gold{color:var(--gold2);} #log .chord{color:var(--chord);}
-  .counts{display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin-top:4px;}
+  .counts{display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; margin-top:4px;}
   .countBox{background:rgba(255,255,255,.05); border:1px solid rgba(232,182,76,.25); border-radius:9px;
-    padding:6px 4px; text-align:center;}
-  .countBox .v{font-size:18px; font-weight:bold; color:#fff;}
-  .countBox .k{font-size:8.5px; letter-spacing:1.2px; color:var(--dim); text-transform:uppercase;}
-  #endTurn{width:100%; margin-top:10px; font-size:16px; padding:12px;}
-  #hint{font-size:11px; color:var(--dim); line-height:1.45; margin-top:8px;}
+    padding:3px 4px; text-align:center;}
+  .countBox .v{font-size:15px; font-weight:bold; color:#fff;}
+  .countBox .k{font-size:8px; letter-spacing:1px; color:var(--dim); text-transform:uppercase;}
+  #endTurn{width:100%; margin-top:7px; font-size:15px; padding:9px;}
+  #hint{font-size:10.5px; color:var(--dim); line-height:1.35; margin-top:6px;}
   #hint b{color:var(--echo);} #hint .chord{color:var(--chord); font-weight:bold;}
   /* ---------- cards ---------- */
   .card{width:128px; height:170px; border-radius:12px; position:relative; flex:none; cursor:pointer;
@@ -186,6 +194,11 @@
     box-shadow:0 0 26px rgba(255,179,217,.65), 0 10px 22px rgba(0,0,0,.6);}
   .card .veilBadge{position:absolute; top:52px; right:6px; z-index:5; font-size:10px;
     font-weight:bold; letter-spacing:1px; color:#3a0d26; background:#ffb3d9;
+    border-radius:8px; padding:1px 6px; box-shadow:0 2px 6px rgba(0,0,0,.5);}
+  .card.veteranCard{outline:2.5px solid #ffe9a8; outline-offset:-5px;
+    box-shadow:0 0 24px rgba(255,214,110,.55), 0 10px 22px rgba(0,0,0,.6);}
+  .card .veteranBadge{position:absolute; top:70px; right:6px; z-index:5; font-size:10px;
+    font-weight:bold; letter-spacing:1px; color:#2a1a05; background:#ffe9a8;
     border-radius:8px; padding:1px 6px; box-shadow:0 2px 6px rgba(0,0,0,.5);}
   .card.pop{animation:pop .38s ease;}
   @keyframes pop{0%{transform:scale(.82) translateY(14px); opacity:.4}60%{transform:scale(1.05)}100%{transform:scale(1)}}
@@ -284,7 +297,7 @@
 <body>
 <div id="app">
   <div id="topbar">
-    <div id="logo">ECHO COURT<small>432 CARDS · 60 RIVALS · 10 CHAPTERS · 10 BOSSES</small></div>
+    <div id="logo">ECHO COURT<small>486 CARDS · 66 RIVALS · 11 CHAPTERS · 11 BOSSES</small></div>
     <div class="hpwrap">
       <div class="k"><span id="rivalHpName">Rival</span><span id="rivalHpNum"></span></div>
       <div class="hpbar"><div class="hpfill" id="rivalHpFill"></div></div>
@@ -298,7 +311,7 @@
     </div>
     <button class="btn" id="helpBtn">How to play</button>
     <button class="btn" id="soundBtn">🔊</button>
-    <button class="btn" id="codexBtn">Codex 432</button>
+    <button class="btn" id="codexBtn">Codex 486</button>
     <button class="btn" id="menuBtn">Court</button>
   </div>
 
@@ -316,6 +329,7 @@
         <button class="btn" id="sealBtn">🔏 Seal a Card</button>
         <button class="btn" id="favorBtn">👏 Favor 0/6</button>
         <button class="btn" id="veilBtn">🎐 Draw the Veil</button>
+        <button class="btn" id="ledgerBtn">🖋️ Borrow 3 Ink</button>
       </div>
       <div class="echoQueue" id="echoQueue"></div>
     </div>
@@ -344,9 +358,12 @@
         <div class="countBox"><div class="v" id="favorCount">0</div><div class="k">Favor 👏</div></div>
         <div class="countBox"><div class="v" id="veilCount">0</div><div class="k">Veils 🎐</div></div>
         <div class="countBox"><div class="v" id="applauseCount">0</div><div class="k">Applause</div></div>
+        <div class="countBox"><div class="v" id="spotlightCount">0</div><div class="k">Spotlight 🔦</div></div>
+        <div class="countBox"><div class="v" id="veteranCount">0</div><div class="k">Veterans ⭐</div></div>
+        <div class="countBox"><div class="v" id="ledgerCount">0</div><div class="k">Debt 🖋️</div></div>
       </div>
       <button class="btn big" id="endTurn">End Turn ⚔ Strike</button>
-      <div id="hint">Click a card, then a glowing slot. <b>Every card echoes into the rival's deck</b> — gen-1 <b>+1 attack</b>, gen-4 <b>fades</b>. <span class="chord">🎼 Chord:</span> two of one house in a turn. <b>⚔ Formation:</b> +1/ally beside a striker. <b>👻 Ghosts:</b> inherit +1/+1. <b>🔏 Seal:</b> no rot, +2 power, fresh echo. <b>👏 Favor:</b> theatre earns applause — spend 4 to draw 2, heal 3. <b>🎐 Veil</b> a creature: the next strike into it is swallowed, revealed +2. <b>🎩 Intermission</b> draft at turn 5. Tax from turn 11.</div>
+      <div id="hint">Click a card, then a glowing slot. <b>Every card echoes into the rival's deck</b> — gen-1 <b>+1 attack</b>, gen-4 <b>fades</b>. <span class="chord">🎼 Chord:</span> two of one house in a turn. <b>⚔ Formation:</b> +1/ally beside a striker. <b>👻 Ghosts:</b> inherit +1/+1. <b>🔏 Seal:</b> no rot, +2 power, fresh echo. <b>👏 Favor:</b> theatre earns applause — spend 4 to draw 2, heal 3. <b>🎐 Veil</b> a creature: the next strike into it is swallowed, revealed +2. <b>🎩 Intermission</b> draft at turn 5. <b>🔦 Spotlight:</b> the lit slot strikes +2 and moves each round. <b>⭐ Loyalty:</b> stand 3 turns, become a Veteran +2/+2 and +1 shield. <b>🖋️ Glass Ledger:</b> borrow 3 ink, owe 2 next turn. Tax from turn 11.</div>
     </div>
   </div>
 
@@ -359,7 +376,7 @@
 
 <div class="overlay" id="menuOverlay"><div class="sheet">
   <h1>ECHO COURT</h1>
-  <div class="tagline">A duel of <span class="n">432 cards</span> across <span class="n">9 houses</span> and <span class="n">10 chapters</span> against <span class="n">60 rivals</span> and <span class="n">10 bosses</span> —<br>
+  <div class="tagline">A duel of <span class="n">486 cards</span> across <span class="n">9 houses</span> and <span class="n">11 chapters</span> against <span class="n">66 rivals</span> and <span class="n">11 bosses</span> —<br>
   where <b>every card you play is copied into your enemy's deck</b>, comes back to hunt you — and slowly fades.</div>
   <div class="rules">
     <div class="rule"><b>🔮 The Echo Law + Decay</b>Cast a spell or lose a creature and an <span class="echo">Echo copy</span> shuffles into the rival's deck. Gen-1 returns <span class="echo">+1 attack</span>, gen-2 plain, gen-3 weakened, gen-4 <span class="echo">dissolves</span> and heals its holder. Feed them cheap cards; dilute the loan.</div>
@@ -367,6 +384,7 @@
     <div class="rule"><b>⚔ Formation + 👻 Haunted Slots</b>A creature strikes for <span class="chord">+1 per ally beside it</span> — where you stand is a weapon. The fallen leave <span class="echo">ghosts</span> in their slot; the next creature summoned there inherits <span class="echo">+1/+1 per ghost</span>. Death is terrain.</div>
     <div class="rule"><b>🔏 The Sealed Card · 🍂 Rot · 🏛️ Tax</b>Once per duel, seal a card under court wax: it <span class="echo">stops rotting</span> and gains <span class="echo">+2 power</span> when played — but its echo returns fresh at gen-1. Unsealed cards rot and bloom; from turn 11 the Court Tax bleeds both duelists.</div>
     <div class="rule"><b>👏 Court Favor · 🎐 The Veil · 🎩 Intermission</b>Theatre earns <span class="chord">Favor</span> (mirror strikes, grand chords, sealed plays, veil reveals) — spend 4 on applause: draw 2, heal 3. Once per duel <span class="echo">veil</span> a creature: the next strike into it is swallowed and it is revealed at +2 attack. At turn 5 both duelists draft 1 of 3 at the <span class="chord">Intermission</span>.</div>
+    <div class="rule"><b>🔦 The Spotlight · ⭐ Court Loyalty · 🖋️ The Glass Ledger</b>One slot is <span class="chord">lit</span> and the light moves right every round — a creature striking from it hits for <span class="chord">+2</span>. A creature standing 3 turns is promoted <span class="echo">Veteran</span> (+2/+2, 1 Favor, +1 shield — the Veteran's Guard). Once per duel, sign the <span class="echo">Glass Ledger</span>: borrow 3 ink now, owe 2 next turn — the rival sees the debt.</div>
   </div>
   <div id="chapterMap"></div>
   <div class="menuBtns" id="diffBtns">
@@ -382,7 +400,7 @@
   <div class="menuBtns">
     <button class="btn big" id="startBtn">⚔ Enter the Court</button>
     <button class="btn" id="menuHelpBtn">How to play</button>
-    <button class="btn" id="menuCodexBtn">Browse all 432 cards</button>
+    <button class="btn" id="menuCodexBtn">Browse all 486 cards</button>
     <button class="btn" id="resetBtn">New campaign</button>
   </div>
   <div id="menuStrip"></div>
@@ -390,7 +408,7 @@
 
 <div class="overlay" id="helpOverlay"><div class="sheet">
   <h2>📖 How to play Echo Court</h2>
-  <div class="tagline">Outlast 60 rivals. Your deck grows after every win — and so does every rival's, with your own cards.</div>
+  <div class="tagline">Outlast 66 rivals. Your deck grows after every win — and so does every rival's, with your own cards.</div>
   <div class="steps">
     <div class="step"><b>1 · Play cards, spend ink ◆</b>Click a creature, then a glowing slot. Spells cast on click. Ink refills and grows each turn (max 8). Keys <kbd>1</kbd>–<kbd>9</kbd> pick hand cards, <kbd>Space</kbd> ends the turn. Creatures strike the slot opposite when you end your turn — or the rival's face if it is empty.</div>
     <div class="step"><b>2 · Every card arms your enemy 🔮</b>Cast spells and fallen creatures <span class="echo">echo into the rival's deck</span>, and theirs into yours. Gen-1 echoes return +1 attack, gen-3 weakened, gen-4 dissolve and heal. Your best card is a loan — think about who collects.</div>
@@ -403,6 +421,9 @@
     <div class="step"><b>9 · Earn Court Favor 👏</b>Mirror strikes, grand chords, sealed plays and veil reveals each earn 1 <span class="chord">Favor</span> (cap 6). Spend 4 (<kbd>F</kbd>) on the Court's Applause: draw 2 cards and heal 3. Showmanship is a resource — spend it before the tax spends you.</div>
     <div class="step"><b>10 · Draw the Veil 🎐</b>Once per duel (<kbd>V</kbd>), veil your strongest creature. The next strike into its slot is <span class="echo">swallowed whole</span> — no damage either way — and it is revealed at <span class="echo">+2 attack</span>. Area damage and zaps slide off the cloth. A trap, not a hiding place.</div>
     <div class="step"><b>11 · The Intermission 🎩</b>At the start of turn 5 the court adjourns: both duelists draft 1 of 3 offered cards straight into hand. A duel decided by the opening draw gets a second act — and the card you draft echoes like any other loan.</div>
+    <div class="step"><b>12 · Stand in the Spotlight 🔦</b>One slot is lit and the light moves one slot right every round. A creature striking from the <span class="chord">Spotlight</span> hits for +2 attack — time your summons so your best creature is lit when it swings, or cast Move the Spotlight to drag the light onto it. A Spotlight Diva summoned into the light arrives +2/+2.</div>
+    <div class="step"><b>13 · Earn Court Loyalty ⭐</b>A creature that stands through 3 of your turns is promoted <span class="echo">Veteran</span>: +2 attack, +2 health, 1 Favor and the Veteran's Guard (+1 shield for you), once. Old Stagehands need only 1 turn. A small creature the rival ignores becomes a problem with a medal — and a court that endures armours itself.</div>
+    <div class="step"><b>14 · Sign the Glass Ledger 🖋️</b>Once per duel (<kbd>L</kbd>), borrow <span class="chord">3 ink</span> this turn; next turn the court collects <span class="echo">2 ink of debt</span> before you play. Tempo now, poverty later — and the ledger is glass, so the rival sees exactly what you owe. A Glass Ledger Clerk readies a second signature.</div>
   </div>
   <div class="menuBtns"><button class="btn big" id="helpClose">Back to the court</button></div>
 </div></div>
@@ -421,8 +442,8 @@
 </div></div>
 
 <div class="overlay" id="codexOverlay"><div class="sheet">
-  <h2>📜 The Codex — all 432 cards</h2>
-  <div class="tagline" style="font-size:14px">48 archetypes × 9 houses. Every house bends the same card a different way.</div>
+  <h2>📜 The Codex — all 486 cards</h2>
+  <div class="tagline" style="font-size:14px">54 archetypes × 9 houses. Every house bends the same card a different way.</div>
   <div class="codexTools">
     <input id="codexSearch" type="text" placeholder="Search name or text…">
     <span id="codexHouses"></span>
@@ -449,12 +470,12 @@
 /* ================= ECHO COURT =================
    The Echo Law: every card you play is copied into your enemy's deck —
    and Echo Decay fades it by generation until it dissolves.
-   48 archetypes x 9 houses = 432 distinct cards. 60 rivals, 10 chapters,
-   10 bosses with a phase two, 42 rival traits, 42 blessings, 8 moon
+   54 archetypes x 9 houses = 486 distinct cards. 66 rivals, 11 chapters,
+   11 bosses with a phase two, 48 rival traits, 48 blessings, 8 moon
    phases, Rot Bloom, the Mirror Court, the Court's Wager, House Chords,
    the Recall Bell, the Court Tax, Court Formation, Haunted Slots,
-   the Sealed Card, Court Favor, the Veil, the Intermission, and
-   3 difficulties.                                                      */
+   the Sealed Card, Court Favor, the Veil, the Intermission,
+   the Spotlight, Court Loyalty, the Glass Ledger, and 3 difficulties. */
 
 // ---------- deterministic RNG (seeded; ?seed= for reproducible duels) ----------
 const params = new URLSearchParams(location.search);
@@ -478,7 +499,7 @@ const HOUSES = [
   { id:"storm", name:"Storm", icon:"⚡", c1:"#3a2a6e", c2:"#6a3df0", edge:"#d0a8ff", gift:"1 damage to a random foe", atk:0, hp:0, extra:"zap" },
 ];
 
-// ---------- the 48 archetypes (26 creatures, 22 spells) ----------
+// ---------- the 54 archetypes (29 creatures, 25 spells) ----------
 const ARCHETYPES = [
   { id:"moth",    name:"Lantern Moth",   glyph:"🦋", kind:"creature", cost:1, atk:2, hp:1, text:"A moth that carries other people's light." },
   { id:"squire",  name:"Teacup Squire",  glyph:"🍵", kind:"creature", cost:1, atk:1, hp:3, text:"Sworn to defend the last warm cup." },
@@ -528,9 +549,15 @@ const ARCHETYPES = [
   { id:"ovation", name:"Standing Ovation", glyph:"👏", kind:"spell", cost:2, shield:4, favorGain:2, text:"Gain 4 shield and 2 Court Favor. The court rises; so does your meter." },
   { id:"drawveil", name:"Draw the Veil", glyph:"🎐", kind:"spell", cost:1, veilSpell:true, text:"Veil your strongest creature: the next strike into its slot is swallowed, and it is revealed at +2 attack. Draw 1 if none stands." },
   { id:"curtaincall", name:"Curtain Call", glyph:"🎬", kind:"spell", cost:3, curtainCall:true, text:"Draw 3 cards and gain 1 Court Favor — but every other card in your hand gains 1 rot. The show must go on, quickly." },
+  { id:"spotlightdiva", name:"Spotlight Diva", glyph:"💃", kind:"creature", cost:3, atk:3, hp:4, spotlightDiva:true, text:"If summoned into the Spotlight, she arrives +2/+2 and gains 1 Court Favor. She does not share the light." },
+  { id:"oldstagehand", name:"Old Stagehand", glyph:"🧰", kind:"creature", cost:2, atk:2, hp:5, loyal:true, text:"Loyal: promoted Veteran after standing just 1 turn instead of 3. He has held this court up for years." },
+  { id:"ledgerclerk", name:"Glass Ledger Clerk", glyph:"🧮", kind:"creature", cost:3, atk:2, hp:5, refreshLedger:true, text:"When summoned, your Glass Ledger refreshes — you may borrow ink again this duel. Every debt, itemised." },
+  { id:"movespotlight", name:"Move the Spotlight", glyph:"🔦", kind:"spell", cost:1, spotlightShift:true, text:"Drag the Spotlight one slot right, onto the creature you want lit. Draw 1. The light obeys, briefly." },
+  { id:"signledger", name:"Sign the Glass Ledger", glyph:"🖋️", kind:"spell", cost:1, ledgerSpell:true, text:"Borrow 3 ink this turn. Next turn the court collects 2 ink of debt. The signature is transparent; so is the price." },
+  { id:"finalbow", name:"The Final Bow", glyph:"🙇", kind:"spell", cost:3, finalBow:true, text:"Your Veterans gain +2 attack and you gain 1 Favor per Veteran. Draw 2 if none stand. Loyalty, applauded." },
 ];
 
-// 432 distinct cards: every archetype bent by every house.
+// 486 distinct cards: every archetype bent by every house.
 const ALL_CARDS = [];
 for (const a of ARCHETYPES) for (const h of HOUSES){
   ALL_CARDS.push({
@@ -550,6 +577,9 @@ for (const a of ARCHETYPES) for (const h of HOUSES){
     onPlayFavor: a.onPlayFavor || 0, onPlayVeil: !!a.onPlayVeil,
     favorGain: a.favorGain || 0, veilSpell: !!a.veilSpell,
     curtainCall: !!a.curtainCall,
+    spotlightDiva: !!a.spotlightDiva, loyal: !!a.loyal,
+    refreshLedger: !!a.refreshLedger, spotlightShift: !!a.spotlightShift,
+    ledgerSpell: !!a.ledgerSpell, finalBow: !!a.finalBow,
     extra: h.extra,
     text: a.text + " House gift: " + h.gift + ".",
   });
@@ -565,7 +595,7 @@ const MOONS = [
   { icon:"🌗", name:"Last Quarter",  house:"glass" }, { icon:"🌘", name:"Waning Crescent", house:"thorn" },
 ];
 
-// ---------- 42 rival traits ----------
+// ---------- 48 rival traits ----------
 const TRAITS = [
   { id:"greedy",   name:"Greedy Echo",    text:"Echoes entering their deck cost 1 less." },
   { id:"armored",  name:"Iron Petticoat", text:"Starts with 8 shield." },
@@ -609,9 +639,15 @@ const TRAITS = [
   { id:"applauseeater", name:"Applause Eater", text:"Whenever you spend Favor on applause, he heals 3. He dines on standing ovations." },
   { id:"unveiled", name:"The Unveiled Saint", text:"Their veiled creature is revealed at +4 attack instead of +2." },
   { id:"fourthverse", name:"The Fourth Verse", text:"Phase two grants them full Favor, a fresh Veil, and haunts their empty slots." },
+  { id:"spotlightthief", name:"Spotlight Thief", text:"Your Spotlight strikes gain nothing. She stands where your light was going." },
+  { id:"veteranhunter", name:"Veteran Hunter", text:"Your Veterans are promoted at +1/+1 instead of +2/+2. Old soldiers, fresh graves." },
+  { id:"ledgershark", name:"Ledger Shark", text:"Your Glass Ledger debt is 3 ink instead of 2. Your debt, at his interest." },
+  { id:"divasrival", name:"Diva's Rival", text:"Their Spotlight Diva arrives +2/+2 wherever she is summoned. Two spotlights, one stage." },
+  { id:"unbowed", name:"The Unbowed Saint", text:"Their Veterans are promoted at +4/+4 instead of +2/+2. Her veterans never kneel." },
+  { id:"fifthverse", name:"The Fifth Verse", text:"Phase two moves the Spotlight onto their strongest creature, refreshes their Ledger, and ages their whole court a turn." },
 ];
 
-// ---------- 42 blessings (draft rewards) ----------
+// ---------- 48 blessings (draft rewards) ----------
 const BLESSINGS = [
   "Blessing of Embers: your Ember cards +1 attack this campaign.",
   "Blessing of Tides: draw an extra card on turn 1 of each duel.",
@@ -655,9 +691,15 @@ const BLESSINGS = [
   "Blessing of Ovations: your applause also grants 4 shield.",
   "Blessing of Curtains: Curtain Call grants no rot to your hand.",
   "Blessing of the Fourth Verse: your veil reveals grant +3 attack.",
+  "Blessing of the Spotlight: your Spotlight strikes gain +3 attack instead of +2.",
+  "Blessing of Loyalty: your Veterans are promoted at +3/+3 instead of +2/+2.",
+  "Blessing of the Ledger: your Glass Ledger lends 4 ink instead of 3.",
+  "Blessing of Divas: your Spotlight Diva gains 2 Favor when summoned into the light.",
+  "Blessing of Stagehands: your creatures are promoted Veteran after 2 turns instead of 3.",
+  "Blessing of the Fifth Verse: Move the Spotlight also gains 1 Court Favor.",
 ];
 
-// ---------- 10 chapters x 6 rivals = 60 (each chapter ends in a boss) ----------
+// ---------- 11 chapters x 6 rivals = 66 (each chapter ends in a boss) ----------
 const CHAPTERS = [
   { name:"The Foyer of Small Debts", hue:265 },
   { name:"The Greenhouse of Thorns", hue:140 },
@@ -669,6 +711,7 @@ const CHAPTERS = [
   { name:"The Court of the Second Verse", hue:285 },
   { name:"The Court of the Third Verse", hue:160 },
   { name:"The Court of the Fourth Verse", hue:20 },
+  { name:"The Court of the Fifth Verse", hue:95 },
 ];
 const RIVAL_NAMES = [
   ["Pippa Ledger","collector of unpaid compliments"],["Old Bram Teacup","he counts every sip you owe"],
@@ -701,10 +744,13 @@ const RIVAL_NAMES = [
   ["The Favor Thief","your applause is in her pocket"],["The Veil Piercer","no cloth stops her needle"],
   ["Madame No Intermission","the show does not pause for you"],["The Applause Eater","he dines on standing ovations"],
   ["The Unveiled Saint","her reveal shakes the court"],["YOU, IN THE FOURTH VERSE","you, applauded by yourself"],
+  ["The Spotlight Thief","she stands where your light was going"],["The Veteran Hunter","old soldiers, fresh graves"],
+  ["The Ledger Shark","your debt, at his interest"],["The Diva's Rival","two spotlights, one stage"],
+  ["The Unbowed Saint","her veterans never kneel"],["YOU, IN THE FIFTH VERSE","you, lit, loyal, and in debt to yourself"],
 ];
 const RIVALS = RIVAL_NAMES.map(([name, title], i) => ({
   index: i, name, title, chapter: Math.floor(i / 6),
-  hp: 30 + Math.floor(i / 6) * 4 + (i % 6) + (i % 6 === 5 ? 4 : 0),
+  hp: 43 + Math.floor(i / 6) * 5 + (i % 6) + (i % 6 === 5 ? 4 : 0),
   trait: i < 42 ? TRAITS[i % 24] : TRAITS[24 + (i - 42)],
   houseBias: HOUSES[i % HOUSES.length].id,
   boss: i % 6 === 5,
@@ -724,11 +770,26 @@ const FAVOR_CAP = 6;       // court favor meter cap
 const APPLAUSE_COST = 4;   // favor spent on the Court's Applause
 const VEIL_REVEAL_ATK = 2; // attack gained when a veil is revealed
 const INTERMISSION_TURN = 5; // both duelists draft 1 of 3
+const SPOTLIGHT_ATK = 2;   // attack gained striking from the lit slot
+const VETERAN_TURNS = 3;   // turns standing to be promoted Veteran
+const VETERAN_BONUS = 2;   // promotion: +attack and +health, once
+const VETERAN_SHIELD = 1;  // the Veteran's Guard: shield for the owner
+const LEDGER_BORROW = 3;   // ink borrowed by signing the Glass Ledger
+const LEDGER_DEBT = 2;     // ink of debt collected next turn
+// THE SPOTLIGHT: the lit slot moves one step right every round;
+// Move the Spotlight adds a permanent shift on top of the rotation.
+function spotlightSlot(turn, shift){ return (((turn - 1 + (shift || 0)) % 4) + 4) % 4; }
+function litSlot(){ return spotlightSlot(S.turn, S.spotShift); }
+function veteranThreshold(card, who){
+  if (card.loyal) return 1;
+  if (who === "you" && hasBlessing("Stagehands")) return 2;
+  return VETERAN_TURNS;
+}
 </script>
 <script>
 "use strict";
 // ---------- campaign + duel state ----------
-const SAVE_KEY = "echo-court-campaign-v5";
+const SAVE_KEY = "echo-court-campaign-v6";
 let campaign = loadCampaign();
 function loadCampaign(){
   try { const c = JSON.parse(localStorage.getItem(SAVE_KEY)); if (c && c.deck) return c; } catch(e){}
@@ -740,11 +801,11 @@ function hasBlessing(word){ return campaign.blessings.some(b => b.includes(word)
 function starterDeck(){
   // Built around Moon (6), Ember (3), Honey (3) and pairs elsewhere, so the
   // starter deck can actually sound House Chords from the first duel — and
-  // carries a Court Favourite, a Veilweaver and an Intermission Host.
-  return ["moth-ember","fox-ember","bolt-ember","owl-moon","ovation-moon",
-          "duelist-moon","recallbell-moon","standardbearer-moon","drawveil-tide","bellringer-tide",
-          "squire-honey","courtfavourite-honey","feast-honey","veilweaver-iron","vaultkeeper-iron",
-          "knight-glass","phalanx-glass","intermissionhost-thorn","ghostlandlord-grave","verdict-moon"];
+  // carries a Spotlight Diva, an Old Stagehand and a Glass Ledger Clerk.
+  return ["spotlightdiva-ember","fox-ember","signledger-ember","owl-moon","ovation-moon",
+          "duelist-moon","recallbell-moon","standardbearer-moon","movespotlight-tide","bellringer-tide",
+          "squire-honey","courtfavourite-honey","oldstagehand-honey","veilweaver-iron","ledgerclerk-iron",
+          "knight-glass","finalbow-glass","intermissionhost-thorn","ghostlandlord-grave","verdict-moon"];
 }
 function rivalDeck(rival){
   // 18 cards biased to the rival's house, growing teethier each chapter.
@@ -766,17 +827,20 @@ function newDuel(rivalIndex){
     you:   { hp: campaign.maxHp, maxHp: campaign.maxHp, shield: diff.youShield, ink: 3, maxInk: 3,
              deck: shuffle(campaign.deck.slice()), hand: [], court: [null,null,null,null],
              echoesSent: 0, bonusInk: 0, housesThisTurn: [], recallUsed: 0,
-             ghosts: [0,0,0,0], sealUsed: 0, favor: 0, veilUsed: 0 },
+             ghosts: [0,0,0,0], sealUsed: 0, favor: 0, veilUsed: 0,
+             ledgerUsed: 0, debt: 0 },
     foe:   { hp: rival.hp + diff.foeHp, maxHp: rival.hp + diff.foeHp, shield: diff.foeShield, ink: 3, maxInk: 3,
              deck: shuffle(rivalDeck(rival)), hand: [], court: [null,null,null,null],
              echoesSent: 0, bonusInk: 0, housesThisTurn: [], recallUsed: 0,
-             ghosts: [0,0,0,0], sealUsed: 0, favor: 0, veilUsed: 0 },
+             ghosts: [0,0,0,0], sealUsed: 0, favor: 0, veilUsed: 0,
+             ledgerUsed: 0, debt: 0 },
     log: [], moon: ri(MOONS.length), mirrorUsed: false, inkStolen: false,
     wager: campaign.wager || 0, bossPhase: false, faded: 0, mirrorStrikes: 0,
     chords: 0, grandChords: 0, recalls: 0, sealMode: false,
     formationStrikes: 0, ghostsCreated: 0, ghostsConsumed: 0,
     seals: 0, sealedPlayed: 0, favorEarned: 0, applauses: 0,
     veils: 0, veilReveals: 0, intermissionDone: false,
+    spotShift: 0, spotlightStrikes: 0, veterans: 0, borrows: 0, debtPaid: 0,
     taxStart: rival.trait.id === "taxcollector" ? TAX_START_TURN - 2 : TAX_START_TURN,
   };
   if (rival.trait.id === "armored") S.foe.shield += 8;
@@ -785,13 +849,15 @@ function newDuel(rivalIndex){
   if (rival.trait.id === "bellthief") S.you.recallUsed = 99; // bell stolen
   if (rival.trait.id === "sealthief") S.you.sealUsed = 99; // seal stolen
   if (rival.trait.id === "ghostlandlord") S.foe.ghosts = [1,1,1,1];
+  if (rival.trait.id === "spotlightthief") log(`🔦 <span class="hurt">The Spotlight Thief is in the house.</span> Your lit strikes gain nothing.`);
+  if (rival.trait.id === "ledgershark") log(`🖋️ <span class="hurt">The Ledger Shark holds your page.</span> Your debt will be 3 ink, not 2.`);
   if (hasBlessing("Moon")) S.you.shield += 5;
   if (hasBlessing("Favor")) S.you.favor = 2;
   if (rival.trait.id === "duelist") placeCreature(S.foe, makeInstance("duelist-moon", 0), 1);
   for (let i = 0; i < 5; i++){ drawCard(S.you); drawCard(S.foe); }
   if (hasBlessing("Tides")) drawCard(S.you);
   if (hasBlessing("Ink")) S.you.ink += 1;
-  log(`⚔ Duel ${rivalIndex + 1} of 60 — <b>${rival.name}</b>, ${rival.title}.${rival.boss ? " <span class=\"gold\">👑 BOSS — phase two at half health.</span>" : ""} <span class=\"gold\">${diff.label}</span>`);
+  log(`⚔ Duel ${rivalIndex + 1} of 66 — <b>${rival.name}</b>, ${rival.title}.${rival.boss ? " <span class=\"gold\">👑 BOSS — phase two at half health.</span>" : ""} <span class=\"gold\">${diff.label}</span>`);
   log(`Trait: <span class="echo">${rival.trait.name}</span> — ${rival.trait.text}`);
   if (S.wager) log(`🃏 The Court's Wager: you staked <b>${S.wager} ♥</b> — win and it pays back double with a wider draft; lose and it keeps it.`);
   if (rival.trait.id === "bellthief") log(`🔔 <span class="hurt">Your Recall Bell has been stolen.</span> No calling echoes home this duel.`);
@@ -876,6 +942,31 @@ function drawVeilButton(){
   if (!S.you.court.some(c => c && !c.veiled)){ banner("🎐 NO CREATURE TO VEIL"); return; }
   if (veilStrongest(S.you, "you", -1)){ S.you.veilUsed++; banner("🎐 VEILED"); render(); }
 }
+// THE GLASS LEDGER: borrow ink now, owe ink at the start of your next
+// turn. The free signature is once per duel; the spell and the Clerk
+// let a duelist sign again, and debts stack in the glass for all to see.
+function ledgerTerms(who){
+  const lend = LEDGER_BORROW + (who === "you" && hasBlessing("Ledger") ? 1 : 0);
+  const debt = LEDGER_DEBT + (who === "you" && S.rival.trait.id === "ledgershark" ? 1 : 0);
+  return { lend, debt };
+}
+function borrowInk(side, who){
+  const { lend, debt } = ledgerTerms(who);
+  side.ink += lend;
+  side.debt += debt;
+  S.borrows++;
+  log(`🖋️ <span class="chord">The Glass Ledger:</span> ${who === "you" ? "you borrow" : "the rival borrows"} <b>${lend} ink</b> — <b>${side.debt} ink of debt</b> falls due next turn, in plain sight.`);
+  if (who === "you") beep(1046, 0.18);
+  return true;
+}
+function signLedgerButton(){
+  if (!S || S.over || S.busy || S.phase !== "you") return;
+  if (S.you.ledgerUsed >= 1){ banner("🖋️ LEDGER ALREADY SIGNED"); return; }
+  S.you.ledgerUsed++;
+  borrowInk(S.you, "you");
+  banner("🖋️ INK BORROWED");
+  render();
+}
 // THE INTERMISSION: at turn 5 both duelists draft 1 of 3 into hand.
 function intermissionOffers(n){
   const pool = ALL_CARDS.filter(c => c.cost >= 2 && c.cost <= Math.min(7, S.rival.chapter + 5));
@@ -919,7 +1010,8 @@ function showIntermission(){
 function makeInstance(uid, gen){
   const base = CARD_BY_UID[uid];
   const inst = { ...base, rotPips: 0, echo: gen > 0, gen: gen || 0, curHp: base.hp, sick: true,
-                 sealed: false, veiled: false, id: Math.random().toString(36).slice(2, 8) };
+                 sealed: false, veiled: false, age: 0, veteran: false,
+                 id: Math.random().toString(36).slice(2, 8) };
   const interest = echoInterest(inst.gen);
   if (inst.kind === "creature") inst.atk = Math.max(0, inst.atk + interest);
   if (inst.kind === "spell" && inst.dmg) inst.dmg = Math.max(0, inst.dmg + interest);
@@ -1062,11 +1154,24 @@ function playCard(side, foeSide, handIndex, slot, who){
     const ghosts = side.ghosts[slot];
     side.ghosts[slot] = 0; S.ghostsConsumed += ghosts;
     const ghostHp = ghosts + (who === "you" && hasBlessing("Hauntings") ? ghosts : 0);
-    const inst = { ...card, curHp: card.hp + moonBonus + ghostHp,
-                   atk: card.atk + moonBonus + chordBonus + ghosts + sealBonus, sick: true };
+    // A Spotlight Diva summoned into the lit slot arrives +2/+2 (the
+    // Diva's Rival needs no light at all).
+    const divaLit = card.spotlightDiva &&
+      (slot === litSlot() || (who === "foe" && S.rival.trait.id === "divasrival"));
+    const inst = { ...card, curHp: card.hp + moonBonus + ghostHp + (divaLit ? 2 : 0),
+                   atk: card.atk + moonBonus + chordBonus + ghosts + sealBonus + (divaLit ? 2 : 0),
+                   sick: true, age: 0, veteran: false };
     placeCreature(side, inst, slot);
-    inst.curHp = card.hp + moonBonus + ghostHp; // placeCreature resets to base hp
-    log(`${who === "you" ? "🂡 You summon" : "🂠 Rival summons"} <b>${card.name}</b> (${inst.atk}/${inst.curHp})${moonBonus ? " 🌕 moon-blessed" : ""}${ghosts ? ` 👻 inherits ${ghosts} ghost${ghosts === 1 ? "" : "s"} (+${ghosts}/+${ghostHp})` : ""}${card.sealed ? " 🔏 sealed power" : ""}.`);
+    inst.curHp = card.hp + moonBonus + ghostHp + (divaLit ? 2 : 0); // placeCreature resets to base hp
+    log(`${who === "you" ? "🂡 You summon" : "🂠 Rival summons"} <b>${card.name}</b> (${inst.atk}/${inst.curHp})${moonBonus ? " 🌕 moon-blessed" : ""}${ghosts ? ` 👻 inherits ${ghosts} ghost${ghosts === 1 ? "" : "s"} (+${ghosts}/+${ghostHp})` : ""}${card.sealed ? " 🔏 sealed power" : ""}${divaLit ? " 🔦 in the Spotlight (+2/+2)" : ""}.`);
+    if (divaLit){
+      gainFavor(side, who, who === "you" && hasBlessing("Divas") ? 2 : 1);
+      log(`💃 The Diva takes the light — ${who === "you" ? "you gain" : "the rival gains"} Favor (👏 ${side.favor}/${FAVOR_CAP}).`);
+    }
+    if (card.refreshLedger){
+      if (side.ledgerUsed > 0 && side.ledgerUsed < 90) side.ledgerUsed--;
+      log(`🧮 The Glass Ledger Clerk readies a fresh page — ${who === "you" ? "you" : "the rival"} may borrow ink again.`);
+    }
     if (ghosts && who === "you" && S.rival.trait.id === "ghosttax"){
       S.foe.shield += ghosts;
       log(`👻 Ghost Tax: Madame collects <b>${ghosts} shield</b> for the haunting.`);
@@ -1151,7 +1256,7 @@ function playCard(side, foeSide, handIndex, slot, who){
       const empty = side.court.findIndex(c => !c);
       const strongest = foeSide.court.filter(Boolean).sort((a, b) => b.atk - a.atk)[0];
       if (empty >= 0 && strongest){
-        const copy = { ...strongest, gen: (strongest.gen || 0) + 1, echo: true, rotPips: 0, sealed: false, veiled: false };
+        const copy = { ...strongest, gen: (strongest.gen || 0) + 1, echo: true, rotPips: 0, sealed: false, veiled: false, age: 0, veteran: false };
         placeCreature(side, copy, empty);
         log(`🎎 Borrow Their Face: a copy of <b>${strongest.name}</b> takes the court.`);
       } else log(`🎎 Borrow Their Face finds no face to borrow.`);
@@ -1168,7 +1273,7 @@ function playCard(side, foeSide, handIndex, slot, who){
       const empty = side.court.findIndex(c => !c);
       const strongest = side.court.filter(Boolean).sort((a, b) => b.atk - a.atk)[0];
       if (empty >= 0 && strongest){
-        const copy = { ...strongest, gen: (strongest.gen || 0) + 1, echo: true, rotPips: 0, sealed: false, veiled: false,
+        const copy = { ...strongest, gen: (strongest.gen || 0) + 1, echo: true, rotPips: 0, sealed: false, veiled: false, age: 0, veteran: false,
                        atk: strongest.atk + (who === "you" && hasBlessing("Encores") ? 1 : 0) };
         placeCreature(side, copy, empty);
         log(`🎭 Encore: an echo copy of <b>${strongest.name}</b> takes the court.`);
@@ -1214,6 +1319,24 @@ function playCard(side, foeSide, handIndex, slot, who){
       gainFavor(side, who, 1);
       log(`🎬 Curtain Call: draw 3 and gain Favor — but the waiting hand rots.`);
     }
+    if (card.spotlightShift){
+      S.spotShift++;
+      drawCard(side);
+      if (who === "you" && hasBlessing("Fifth Verse")) gainFavor(side, who, 1);
+      log(`🔦 Move the Spotlight: the light drags one slot right — now on slot ${litSlot() + 1}. ${who === "you" ? "You draw" : "The rival draws"} a card.`);
+    }
+    if (card.ledgerSpell) borrowInk(side, who);
+    if (card.finalBow){
+      const vets = side.court.filter(c => c && c.veteran);
+      if (vets.length){
+        vets.forEach(c => { c.atk += 2 + sealBonus; });
+        gainFavor(side, who, vets.length);
+        log(`🙇 The Final Bow: ${vets.length} Veteran${vets.length === 1 ? "" : "s"} gain +${2 + sealBonus} attack — loyalty, applauded (👏 ${side.favor}/${FAVOR_CAP}).`);
+      } else {
+        drawCard(side); drawCard(side);
+        log(`🙇 The Final Bow finds no Veteran standing — draw 2 instead.`);
+      }
+    }
     if (who === "foe" && S.rival.trait.id === "choir") healHero(S.foe, 1, "foe");
     if (who === "you" && hasBlessing("Storms")) damageHero(S.foe, 1, "foe");
     sendEcho(side, foeSide, card, who); // spells echo the moment they are cast
@@ -1245,6 +1368,13 @@ function strikePhase(side, foeSide, who){
     }
     if (who === "foe" && S.rival.trait.id === "berserk" && S.foe.hp * 2 < S.foe.maxHp) atk += 1;
     if (who === "you" && S.rival.trait.id === "frost" && S.turn % 2 === 1) atk = Math.max(0, atk - 1);
+    // THE SPOTLIGHT: the lit slot strikes harder — the court is a stage.
+    let spotlight = 0;
+    if (i === litSlot()){
+      spotlight = (who === "you" && S.rival.trait.id === "spotlightthief") ? 0
+        : SPOTLIGHT_ATK + (who === "you" && hasBlessing("Spotlight") ? 1 : 0);
+      if (spotlight){ S.spotlightStrikes++; atk += spotlight; }
+    }
     const defender = foeSide.court[i];
     const pierced = who === "foe" && S.rival.trait.id === "veilpiercer";
     if (defender && defender.veiled && !pierced){
@@ -1270,7 +1400,7 @@ function strikePhase(side, foeSide, who){
         S.mirrorStrikes++; gainFavor(side, who, 1);
       }
       defender.curHp -= atk + resonance; c.curHp -= defender.atk;
-      log(`⚔ <b>${c.name}</b> hits <b>${defender.name}</b> for ${atk + resonance}${formation ? ` <span class="chord">⚔ formation +${formation}</span>` : ""}${resonance ? ` <span class="echo">🪞 mirror +${resonance}</span>` : ""} (takes ${defender.atk} back).`);
+      log(`⚔ <b>${c.name}</b> hits <b>${defender.name}</b> for ${atk + resonance}${formation ? ` <span class="chord">⚔ formation +${formation}</span>` : ""}${spotlight ? ` <span class="chord">🔦 spotlight +${spotlight}</span>` : ""}${resonance ? ` <span class="echo">🪞 mirror +${resonance}</span>` : ""} (takes ${defender.atk} back).`);
       const thorns = defender.extra === "thorns" || (who === "you" && S.rival.trait.id === "gardener");
       if (thorns) c.curHp -= 1;
       if (defender.curHp <= 0) killCreature(foeSide, i, who === "you" ? "foe" : "you");
@@ -1300,15 +1430,48 @@ function rotPhase(side, who){
 }
 function startTurn(side, who){
   side.maxInk = Math.min(8, side.maxInk + (S.turn > 1 ? 1 : 0));
-  side.ink = side.maxInk + (side.bonusInk || 0); side.bonusInk = 0;
+  // THE GLASS LEDGER collects: borrowed ink is repaid before you play.
+  const due = side.debt || 0;
+  side.ink = Math.max(0, side.maxInk + (side.bonusInk || 0) - due);
+  if (due > 0){
+    S.debtPaid += due; side.debt = 0;
+    log(`🖋️ The Glass Ledger collects: ${who === "you" ? "you pay" : "the rival pays"} <b>${due} ink of debt</b> before playing.`);
+  }
+  side.bonusInk = 0;
   side.housesThisTurn = [];
-  side.court.forEach(c => { if (c) c.sick = false; });
+  side.court.forEach(c => {
+    if (!c) return;
+    c.sick = false;
+    // COURT LOYALTY: standing through your turns promotes a Veteran —
+    // +2/+2, 1 Favor and the Veteran's Guard (+1 shield), once.
+    // Old Stagehands need only one turn.
+    c.age = (c.age || 0) + 1;
+    if (!c.veteran && c.age >= veteranThreshold(c, who)){
+      c.veteran = true;
+      const bonus = (who === "you" && S.rival.trait.id === "veteranhunter") ? 1
+        : (who === "foe" && S.rival.trait.id === "unbowed") ? 4
+        : VETERAN_BONUS + (who === "you" && hasBlessing("Loyalty") ? 1 : 0);
+      c.atk += bonus; c.hp += bonus; c.curHp += bonus;
+      side.shield += VETERAN_SHIELD;
+      S.veterans++;
+      gainFavor(side, who, 1);
+      log(`⭐ <span class="chord">Court Loyalty:</span> <b>${c.name}</b> is promoted <b>Veteran</b> (+${bonus}/+${bonus}, 1 Favor, +${VETERAN_SHIELD} shield — the Veteran's Guard).`);
+      if (who === "you") banner("⭐ VETERAN");
+    }
+  });
   drawCard(side);
   if (who === "foe" && S.rival.trait.id === "hoarder") drawCard(side);
   if (who === "foe" && S.rival.trait.id === "feast") healHero(S.foe, 2, "foe");
 }
 
 function aiTurn(){
+  // The rival signs the Glass Ledger once, only when borrowing actually
+  // unlocks a real card — tempo bought for nothing is just debt.
+  if (!S.foe.ledgerUsed && S.turn >= 2 &&
+      S.foe.hand.some(c => c.cost > S.foe.ink && c.cost <= S.foe.ink + LEDGER_BORROW && c.cost >= 4)){
+    S.foe.ledgerUsed++;
+    borrowInk(S.foe, "foe");
+  }
   // The rival spends Favor on applause when its hand thins or health is
   // missing, and veils its strongest threatened creature once per duel.
   if (S.foe.favor >= APPLAUSE_COST &&
@@ -1352,10 +1515,11 @@ function aiTurn(){
         const spell = playable.find(([c]) => c.kind === "spell");
         if (!spell) break; playCard(S.foe, S.you, spell[1], -1, "foe"); continue;
       }
-      // Placement is a duel of three geometries: mirror resonance,
-      // formation neighbours, and haunted slots worth inheriting.
+      // Placement is a duel of four geometries: mirror resonance,
+      // formation neighbours, haunted slots, and the lit Spotlight slot.
       const slotScore = i =>
         (S.you.court[i] && S.you.court[i].arch === card.arch ? 4 : 0) +
+        (i === litSlot() ? 2.5 + (card.spotlightDiva ? 3 : 0) : 0) +
         formationBonus(S.foe.court, i) * 1.5 +
         // A Standard-Bearer buffs every neighbour it lands beside.
         (card.banner ? formationBonus(S.foe.court, i) * 2 : 0) +
@@ -1441,6 +1605,16 @@ function checkEnd(){
       });
       log(`👏 <span class="echo">The Fourth Verse:</span> full Favor, a fresh Veil, and every empty rival slot haunted. The court applauds itself.`);
     }
+    if (S.rival.trait.id === "fifthverse"){
+      // Drag the light onto their strongest creature, ready a fresh
+      // signature, and age the whole court a turn toward Veteran.
+      let best = -1, bestAtk = -1;
+      S.foe.court.forEach((c, i) => { if (c && c.atk > bestAtk){ bestAtk = c.atk; best = i; } });
+      if (best >= 0) S.spotShift += ((best - litSlot()) % 4 + 4) % 4;
+      if (S.foe.ledgerUsed > 0) S.foe.ledgerUsed--;
+      S.foe.court.forEach(c => { if (c) c.age = (c.age || 0) + 1; });
+      log(`🔦 <span class="echo">The Fifth Verse:</span> the Spotlight swings onto their strongest creature, their Ledger is fresh, and their whole court stands a turn older.`);
+    }
   }
   if (S.foe.hp <= 0 && S.you.hp <= 0){
     // The tax (or a trade) felled both: the less dead duelist wins.
@@ -1490,17 +1664,18 @@ function cardHTML(card, opts = {}){
   const genBadge = card.gen ? `<div class="rot" style="left:7px;right:auto;bottom:auto;top:34px;color:#d8b4fe;font-weight:bold;text-shadow:0 1px 3px #000">gen-${card.gen}${card.gen === 3 ? " 🌫️" : ""}</div>` : "";
   const sealBadge = card.sealed ? `<div class="sealBadge">🔏 SEALED +${SEAL_POWER}</div>` : "";
   const veilBadge = card.veiled ? `<div class="veilBadge">🎐 VEILED</div>` : "";
+  const veteranBadge = card.veteran ? `<div class="veteranBadge">⭐ VETERAN</div>` : "";
   const stats = card.kind === "creature"
     ? `<div class="stats"><span>⚔ ${card.atk}</span><span>♥ ${card.curHp !== undefined && opts.inCourt ? card.curHp : card.hp}</span></div>`
     : `<div class="stats"><span>${card.dmg ? "💥 " + card.dmg : card.heal ? "✚ " + card.heal : card.shield ? "🧱 " + card.shield : "✨"}</span><span>${h.icon}</span></div>`;
-  return `<div class="card ${opts.small ? "small" : ""} ${card.echo ? "echoCard" : ""} ${card.sealed ? "sealedCard" : ""} ${card.veiled ? "veiledCard" : ""} ${opts.cls || ""}"
+  return `<div class="card ${opts.small ? "small" : ""} ${card.echo ? "echoCard" : ""} ${card.sealed ? "sealedCard" : ""} ${card.veiled ? "veiledCard" : ""} ${card.veteran ? "veteranCard" : ""} ${opts.cls || ""}"
     style="background:linear-gradient(165deg,${h.c2},${h.c1} 70%);border-color:${h.edge};${opts.style || ""}"
     ${opts.attrs || ""}>
     <div class="cost">${card.cost}</div><div class="houseIcon">${h.icon}</div>
     <div class="art" style="background:radial-gradient(80px 55px at 50% 30%, ${h.edge}66, transparent),linear-gradient(180deg,${h.c1},#120a24)">
       <div class="glyph">${card.glyph}</div></div>
     <div class="cname">${card.name}</div>
-    <div class="ctext">${card.text}</div>${genBadge}${sealBadge}${veilBadge}${rot}${stats}</div>`;
+    <div class="ctext">${card.text}</div>${genBadge}${sealBadge}${veilBadge}${veteranBadge}${rot}${stats}</div>`;
 }
 function portraitSVG(rival){
   // A generated court portrait: every rival gets a face from their seed.
@@ -1541,7 +1716,7 @@ function intentText(){
 function chordBoxHTML(){
   const played = S.you.housesThisTurn;
   const ghosts = S.you.ghosts.reduce((a, b) => a + b, 0);
-  const verse = `<br>⚔ <b>Formation</b> +1/ally beside · 👻 <b>${ghosts} ghost${ghosts === 1 ? "" : "s"}</b> · 🔏 seal ${S.you.sealUsed >= sealLimit() ? "used" : "ready"}<br>👏 <b>Favor</b> you ${S.you.favor}/${FAVOR_CAP} · rival ${S.foe.favor}/${FAVOR_CAP} (spend ${APPLAUSE_COST}: draw 2, heal 3) · 🎐 veil ${S.you.veilUsed >= veilLimit() ? "used" : "ready"}${S.intermissionDone ? " · 🎩 intermission done" : ` · 🎩 intermission turn ${INTERMISSION_TURN}`}`;
+  const verse = `<br>⚔ <b>Formation</b> +1/ally beside · 👻 <b>${ghosts} ghost${ghosts === 1 ? "" : "s"}</b> · 🔏 seal ${S.you.sealUsed >= sealLimit() ? "used" : "ready"}<br>👏 <b>Favor</b> you ${S.you.favor}/${FAVOR_CAP} · rival ${S.foe.favor}/${FAVOR_CAP} (spend ${APPLAUSE_COST}: draw 2, heal 3) · 🎐 veil ${S.you.veilUsed >= veilLimit() ? "used" : "ready"}${S.intermissionDone ? " · 🎩 intermission done" : ` · 🎩 intermission turn ${INTERMISSION_TURN}`}<br>🔦 <b>Spotlight</b> on slot ${litSlot() + 1} (+${SPOTLIGHT_ATK} strike, moves each round) · ⭐ veterans ${S.veterans} · 🖋️ ledger ${S.you.ledgerUsed >= 1 ? "signed" : "ready"}${S.you.debt ? ` · <b>debt ${S.you.debt} ink due</b>` : ""}${S.foe.debt ? ` · rival debt ${S.foe.debt}` : ""}`;
   if (S.phase !== "you") return `🎼 <b>Chords</b> — the rival is composing. Their repeat houses will chord too.${verse}`;
   if (!played.length) return `🎼 <b>House Chords</b> — play two cards of one house this turn: the second sounds a chord (+1 power, +1 shield).${verse}`;
   const counts = {};
@@ -1554,10 +1729,10 @@ function chordBoxHTML(){
 function render(){
   if (!S) return;
   const r = S.rival;
-  $("chapterLabel").textContent = `Chapter ${["I","II","III","IV","V","VI","VII","VIII","IX","X"][r.chapter]} — ${CHAPTERS[r.chapter].name}${r.boss ? " 👑 BOSS" : ""}`;
+  $("chapterLabel").textContent = `Chapter ${["I","II","III","IV","V","VI","VII","VIII","IX","X","XI"][r.chapter]} — ${CHAPTERS[r.chapter].name}${r.boss ? " 👑 BOSS" : ""}`;
   $("portrait").innerHTML = portraitSVG(r);
   $("rivalName").textContent = r.name;
-  $("rivalTitle").textContent = r.title + ` · duel ${r.index + 1}/60 · ${DIFFICULTIES[campaign.difficulty].label}`;
+  $("rivalTitle").textContent = r.title + ` · duel ${r.index + 1}/66 · ${DIFFICULTIES[campaign.difficulty].label}`;
   $("traitBox").innerHTML = `<b>${r.trait.name}</b> — ${r.trait.text}`;
   $("intentBox").innerHTML = `<b>👁 Intent:</b> ${intentText()}`;
   $("chordBox").innerHTML = chordBoxHTML();
@@ -1584,6 +1759,11 @@ function render(){
     !S.you.court.some(c => c && !c.veiled);
   $("veilBtn").textContent = veilLeft <= 0 ? "🎐 Veil — drawn"
     : `🎐 Veil (${veilLeft} left)`;
+  const ledgerTermsYou = ledgerTerms("you");
+  $("ledgerBtn").disabled = S.over || S.busy || S.phase !== "you" || S.you.ledgerUsed >= 1;
+  $("ledgerBtn").textContent = S.you.ledgerUsed >= 1
+    ? (S.you.debt ? `🖋️ Debt ${S.you.debt} ink due` : "🖋️ Ledger — signed")
+    : `🖋️ Borrow ${ledgerTermsYou.lend} Ink (owe ${ledgerTermsYou.debt})`;
   $("echoQueue").innerHTML = `🔮 Echoes armed: <b>${S.you.echoesSent}</b> · hunting you: <b>${S.foe.echoesSent}</b> · 🌫️ faded: <b>${S.faded}</b>${S.wager ? ` · 🃏 wager: <b>${S.wager} ♥</b>` : ""}<br>House of this rival: ${HOUSE_BY_ID[r.houseBias].icon} ${HOUSE_BY_ID[r.houseBias].name}`;
   $("rivalHpName").textContent = r.name;
   $("rivalHpNum").textContent = `${Math.max(0, S.foe.hp)} / ${S.foe.maxHp}${S.foe.shield ? " · 🧱" + S.foe.shield : ""}`;
@@ -1608,10 +1788,12 @@ function render(){
     const mirrorPair = c && foeCard && foeCard.arch === c.arch;
     const ghosts = side.ghosts[i];
     const formation = c ? formationBonus(side.court, i) : 0;
-    return `<div class="slot ${c ? "" : "empty"} ${targetable ? "targetable" : ""} ${mirrorPair ? "mirrorPair" : ""} ${!c && ghosts ? "haunted" : ""}" data-slot="${i}" data-who="${who}"
-      title="${!c && ghosts ? `Haunted slot: summon here to inherit ${ghosts} ghost${ghosts === 1 ? "" : "s"} (+${ghosts}/+${ghosts})` : formation ? `Formation: strikes for +${formation} with allies beside it` : ""}">
+    const spotlit = i === litSlot();
+    return `<div class="slot ${c ? "" : "empty"} ${targetable ? "targetable" : ""} ${mirrorPair ? "mirrorPair" : ""} ${!c && ghosts ? "haunted" : ""} ${spotlit ? "spotlit" : ""}" data-slot="${i}" data-who="${who}"
+      title="${spotlit ? `Spotlight: a creature striking from this slot hits for +${SPOTLIGHT_ATK}. The light moves right next round.` : !c && ghosts ? `Haunted slot: summon here to inherit ${ghosts} ghost${ghosts === 1 ? "" : "s"} (+${ghosts}/+${ghosts})` : formation ? `Formation: strikes for +${formation} with allies beside it` : ""}">
       ${formation ? `<div class="formationBadge">⚔ formation +${formation}</div>` : ""}
       ${c ? cardHTML(c, { small: true, inCourt: true, cls: "pop", style: c.sick ? "filter:saturate(.75)" : "" }) : ""}
+      ${spotlit ? `<div class="spotlightBadge">🔦 SPOTLIGHT +${SPOTLIGHT_ATK}</div>` : ""}
       ${!c && ghosts ? `<div class="ghostBadge">${"👻".repeat(ghosts)} +${ghosts}/+${ghosts}</div>` : ""}</div>`;
   }).join("");
   $("rivalSlots").innerHTML = slotHTML(S.foe, "foe");
@@ -1643,6 +1825,9 @@ function render(){
   $("favorCount").textContent = S.you.favor;
   $("veilCount").textContent = S.veils;
   $("applauseCount").textContent = S.applauses;
+  $("spotlightCount").textContent = S.spotlightStrikes;
+  $("veteranCount").textContent = S.veterans;
+  $("ledgerCount").textContent = S.you.debt;
   $("courtNote").textContent = S.phase === "you" ? "your move" : "rival is thinking…";
   $("handLabel").textContent = S.sealMode
     ? "🔏 Click a card to seal it — no rot, +2 power, fresh echo"
@@ -1670,11 +1855,11 @@ function onHandClick(i){
 // ---------- overlays: menu / draft / codex / end ----------
 function buildMenu(){
   $("chapterMap").innerHTML = CHAPTERS.map((ch, ci) => `
-    <div class="chapter"><div class="cn">${["I","II","III","IV","V","VI","VII","VIII","IX","X"][ci]} · ${ch.name.replace("The ","")}</div>
+    <div class="chapter"><div class="cn">${["I","II","III","IV","V","VI","VII","VIII","IX","X","XI"][ci]} · ${ch.name.replace("The ","")}</div>
     <div class="dots">${RIVALS.filter(r => r.chapter === ci).map(r =>
       `<div class="dot ${r.index < campaign.rivalIndex ? "done" : r.index === campaign.rivalIndex ? "now" : ""}" title="${r.name}">${r.index < campaign.rivalIndex ? "✓" : r.index + 1}</div>`).join("")}
     </div></div>`).join("");
-  const strip = ["judge-moon","courtfavourite-honey","veilweaver-iron","intermissionhost-thorn","ovation-moon","drawveil-tide","curtaincall-glass","ghostlandlord-grave","sphinx-glass"];
+  const strip = ["judge-moon","spotlightdiva-ember","oldstagehand-honey","ledgerclerk-iron","ovation-moon","movespotlight-tide","finalbow-glass","ghostlandlord-grave","sphinx-glass"];
   document.querySelectorAll(".wagerBtn").forEach(el =>
     el.classList.toggle("sel", parseInt(el.dataset.wager, 10) === (campaign.wager || 0)));
   document.querySelectorAll(".diffBtn").forEach(el =>
@@ -1682,14 +1867,14 @@ function buildMenu(){
   $("menuStrip").innerHTML = strip.map((uid, i) =>
     cardHTML(CARD_BY_UID[uid], { small: true, style: `--r:${(i - 4) * 5}deg;--y:${Math.abs(i - 4) * 6}px` })).join("");
   $("startBtn").textContent = campaign.rivalIndex > 0
-    ? `⚔ Continue — duel ${campaign.rivalIndex + 1}: ${RIVALS[Math.min(campaign.rivalIndex, 59)].name}` : "⚔ Enter the Court";
+    ? `⚔ Continue — duel ${campaign.rivalIndex + 1}: ${RIVALS[Math.min(campaign.rivalIndex, 65)].name}` : "⚔ Enter the Court";
 }
 function showDraft(){
   const blessing = pick(BLESSINGS.filter(b => !campaign.blessings.includes(b))) || pick(BLESSINGS);
   // A won wager widens the draft from 3 choices to 4.
   const choices = shuffle(ALL_CARDS.filter(c => c.cost >= 2).slice()).slice(0, S.wager ? 4 : 3);
   $("draftTitle").textContent = `🏆 ${S.rival.name} defeated — claim a card`;
-  $("draftText").innerHTML = `Duel ${campaign.rivalIndex + 1} of 60 won · your deck grows to ${campaign.deck.length + 1} cards.${S.wager ? " 🃏 Wager won — choose from 4." : ""}<br>Choose one. Whatever you win with, the next rival inherits as an echo.`;
+  $("draftText").innerHTML = `Duel ${campaign.rivalIndex + 1} of 66 won · your deck grows to ${campaign.deck.length + 1} cards.${S.wager ? " 🃏 Wager won — choose from 4." : ""}<br>Choose one. Whatever you win with, the next rival inherits as an echo.`;
   $("draftBlessing").innerHTML = `✨ Also granted: <b style="color:var(--gold2)">${blessing}</b>`;
   $("draftRow").innerHTML = choices.map((c, i) => cardHTML(c, { attrs: `data-draft="${i}"` })).join("");
   document.querySelectorAll("[data-draft]").forEach(el => el.addEventListener("click", () => {
@@ -1716,7 +1901,7 @@ function buildCodex(){
     (codexHouse === "all" || c.house === codexHouse) &&
     (codexKind === "all" || c.kind === codexKind) &&
     (!q || (c.name + " " + c.text).toLowerCase().includes(q)));
-  $("codexCount").textContent = `showing ${shown.length} of 432`;
+  $("codexCount").textContent = `showing ${shown.length} of 486`;
   $("codexGrid").innerHTML = shown.map(c => {
     const h = HOUSE_BY_ID[c.house];
     return `<div class="miniCard" style="background:linear-gradient(165deg,${h.c2},${h.c1});border-color:${h.edge}" title="${c.name} — ${c.text}">
@@ -1728,7 +1913,7 @@ function showEnd(wonCampaign){
   const last = campaign.rivalIndex >= RIVALS.length - 1;
   if (wonCampaign && last){
     $("endTitle").textContent = "👑 THE COURT IS YOURS";
-    $("endText").innerHTML = "60 rivals bowed. The final echo was you, applauded by yourself — and you out-sang every verse.<br>Every card you ever cast is still out there, fading in someone's deck; every slot you emptied is still haunted; the court is still applauding.";
+    $("endText").innerHTML = "66 rivals bowed. The final echo was you — lit, loyal, and in debt to yourself — and you out-sang every verse.<br>Every card you ever cast is still out there, fading in someone's deck; every slot you emptied is still haunted; the court is still applauding, and the ledger is finally balanced.";
     $("endBtn").textContent = "Play again — new campaign";
     $("endBtn").onclick = () => { localStorage.removeItem(SAVE_KEY); campaign = loadCampaign();
       $("endOverlay").classList.remove("show"); buildMenu(); $("menuOverlay").classList.add("show"); };
@@ -1745,6 +1930,8 @@ function showEnd(wonCampaign){
     [S.formationStrikes, "formation strikes"], [S.ghostsConsumed, "ghosts inherited"],
     [S.seals, "cards sealed"], [S.applauses, "applauses"],
     [S.veils, "veils drawn"], [S.veilReveals, "veil reveals"],
+    [S.spotlightStrikes, "spotlight strikes"], [S.veterans, "veterans promoted"],
+    [S.borrows, "ledger signatures"], [S.debtPaid, "ink of debt paid"],
     [S.turn, "turns"], [campaign.deck.length, "cards in deck"],
   ].map(([v, k]) => `<div class="bs"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
   $("endOverlay").classList.add("show");
@@ -1755,6 +1942,7 @@ $("recallBtn").addEventListener("click", ringRecall);
 $("sealBtn").addEventListener("click", toggleSealMode);
 $("favorBtn").addEventListener("click", ringApplause);
 $("veilBtn").addEventListener("click", drawVeilButton);
+$("ledgerBtn").addEventListener("click", signLedgerButton);
 $("codexBtn").addEventListener("click", () => { buildCodex(); $("codexOverlay").classList.add("show"); });
 $("menuCodexBtn").addEventListener("click", () => { buildCodex(); $("codexOverlay").classList.add("show"); });
 $("codexClose").addEventListener("click", () => $("codexOverlay").classList.remove("show"));
@@ -1790,6 +1978,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "s" || e.key === "S") toggleSealMode();
   if (e.key === "f" || e.key === "F") ringApplause();
   if (e.key === "v" || e.key === "V") drawVeilButton();
+  if (e.key === "l" || e.key === "L") signLedgerButton();
   if (e.key === "h" || e.key === "H") $("helpOverlay").classList.toggle("show");
   if (e.key === "Escape"){ $("codexOverlay").classList.remove("show"); $("helpOverlay").classList.remove("show"); }
   const n = parseInt(e.key, 10);
@@ -1803,19 +1992,20 @@ const shot = params.get("shot");
 if (shot === "menu" || !shot){ $("menuOverlay").classList.add("show"); }
 if (shot === "duel" || shot === "draft" || shot === "codex" || shot === "intermission"){
   // Stage a real late duel by actually playing through the game rules:
-  // the chapter X boss on Ninth difficulty, a staked wager, a formation
-  // line with a Standard-Bearer, haunted slots on both sides, a sealed
-  // Judge waiting in hand, a chord already sounded, a fading gen-3 echo,
-  // a veiled Knight, and a Favor meter ready for applause.
-  campaign.rivalIndex = 59;
+  // the chapter XI boss on Ninth difficulty, a staked wager, a formation
+  // line with a Standard-Bearer standing in the Spotlight, a Veteran
+  // Knight, a signed Glass Ledger with debt due, haunted slots on both
+  // sides, a sealed Judge waiting in hand, a chord already sounded, a
+  // fading gen-3 echo, a veiled Knight, and Favor ready for applause.
+  campaign.rivalIndex = 65;
   campaign.wager = 8;
   campaign.difficulty = "ninth";
-  newDuel(59); // YOU, IN THE FOURTH VERSE — final boss
+  newDuel(65); // YOU, IN THE FIFTH VERSE — final boss
   S.you.ink = 8; S.you.maxInk = 8; S.turn = 10; S.moon = 4;
   const give = (side, uid, gen) => side.hand.push(makeInstance(uid, gen || 0));
   S.you.hand = []; S.foe.hand = [];
-  ["standardbearer-moon","knight-glass","ovation-moon","ghostlandlord-grave",
-   "judge-moon","curtaincall-glass","drawveil-tide"].forEach(u => give(S.you, u));
+  ["standardbearer-moon","knight-glass","ovation-moon","spotlightdiva-ember",
+   "judge-moon","finalbow-glass","signledger-ember"].forEach(u => give(S.you, u));
   give(S.you, "bolt-ember", 3); // a gen-3 echo, weakened by decay
   S.you.hand[6].rotPips = 1;
   ["judge-iron","knight-iron","cat-grave","feast-honey","owl-tide","moth-ember"].forEach(u => give(S.foe, u));
@@ -1831,6 +2021,13 @@ if (shot === "duel" || shot === "draft" || shot === "codex" || shot === "intermi
   // The dead of earlier turns still haunt both courts.
   S.you.ghosts = [2, 0, 0, 1]; S.foe.ghosts = [1, 0, 0, 0];
   veilStrongest(S.you, "you", -1); S.you.veilUsed = 1; // veil the Knight
+  // The Knight has stood three turns: promoted Veteran, medal and all.
+  const knight = S.you.court[2];
+  knight.age = 3; knight.veteran = true;
+  knight.atk += VETERAN_BONUS; knight.hp += VETERAN_BONUS; knight.curHp += VETERAN_BONUS;
+  S.veterans = 3; S.spotlightStrikes = 5;
+  // The Glass Ledger was signed last turn: debt falls due in plain sight.
+  S.you.ledgerUsed = 1; S.you.debt = LEDGER_DEBT; S.borrows = 2; S.debtPaid = 2;
   S.you.favor = 5; S.foe.favor = 3; S.applauses = 2; S.favorEarned = 14;
   S.intermissionDone = shot !== "intermission";
   S.you.shield = 7; S.foe.shield = 3; S.you.hp = 29; S.foe.hp = 24;
@@ -1841,9 +2038,11 @@ if (shot === "duel" || shot === "draft" || shot === "codex" || shot === "intermi
   log(`🎐 Your Knight is <b>veiled</b> — the rival Judge's strike will be swallowed, revealed at +2.`);
   log(`👏 <b>Court Favor 5/6:</b> spend 4 on applause — draw 2, heal 3. The court is on its feet.`);
   log(`🔏 Your Judge is <b>sealed</b> — no rot, +2 power when played, but its echo returns fresh.`);
-  log(`🏛️ The Court Tax begins next round. Finish the verse.`);
+  log(`🔦 <span class="chord">The Spotlight</span> is on your Standard-Bearer — it strikes for +2, and the light moves right next round.`);
+  log(`⭐ Your Knight is a <b>Veteran</b> — three turns standing, +2/+2 and the Veteran's Guard. 🖋️ The <b>Glass Ledger</b> falls due: 2 ink of debt next turn.`);
+  log(`🏛️ The Court Tax begins next round. Finish the fifth verse.`);
   render();
-  if (shot === "draft"){ S.foe.hp = 0; campaign.wins = 59; showDraft(); }
+  if (shot === "draft"){ S.foe.hp = 0; campaign.wins = 65; showDraft(); }
   if (shot === "codex"){ buildCodex(); $("codexOverlay").classList.add("show"); }
   if (shot === "intermission"){ S.turn = INTERMISSION_TURN; showIntermission(); }
 }
