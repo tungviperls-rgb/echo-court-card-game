@@ -1,7 +1,7 @@
 // ECHO COURT — a card duel where every card you play arms your enemy.
-// 432 cards (48 archetypes x 9 houses), 60 rivals in 10 chapters, 42 rival
-// traits, 42 blessings, 8 moon phases, boss phase-twos, 3 difficulties,
-// and thirteen laws:
+// 486 cards (54 archetypes x 9 houses), 66 rivals in 11 chapters, 48 rival
+// traits, 48 blessings, 8 moon phases, boss phase-twos, 3 difficulties,
+// and sixteen laws:
 //   THE ECHO LAW — cast a spell or lose a creature and an Echo copy of that
 //     card shuffles into your opponent's deck, to be played back at you.
 //     Your strongest card is a loan; it returns with interest.
@@ -48,11 +48,27 @@
 //     duelists draft 1 of 3 offered cards straight into hand. A duel
 //     that was decided by the opening draw gets a second act — and the
 //     card you draft will echo like any other loan.
+//   THE SPOTLIGHT — one slot of the court is lit, and the light moves one
+//     slot right every round. A creature striking from the spotlight hits
+//     for +2 attack: the court is a stage, and timing a summon so your
+//     best creature is lit on the turn it swings is a plan, not luck.
+//     Move the Spotlight drags the light where you need it.
+//   COURT LOYALTY — a creature that stands through three of its owner's
+//     turns is promoted Veteran: +2 attack, +2 health, 1 Favor and the
+//     Veteran's Guard (+1 shield for its owner — the court shields its
+//     loyal), once. Old Stagehands are loyal after a single turn. Keeping
+//     a small creature alive is now an investment the rival must answer,
+//     and a court that endures is a court that armours itself.
+//   THE GLASS LEDGER — once per duel, sign the ledger and borrow 3 ink
+//     this turn; next turn the court collects 2 ink of debt before you
+//     play. Tempo now, poverty later — and the ledger is glass: your
+//     rival sees exactly what you owe. A Glass Ledger Clerk readies a
+//     second signature.
 //
 // Entrypoint (Node 22, standard library only), two jobs:
 //   1. Prove the design: run seeded AI-vs-AI duels through the same rules
 //      the browser game uses and print the balance report (deterministic):
-//      a main ladder over all 60 rivals plus a 3-difficulty sweep.
+//      a main ladder over all 66 rivals plus a 3-difficulty sweep.
 //   2. Hand in: copy game/ + screenshots/ to the output directory
 //      (/output in the grader; MAKEFUN_OUTPUT_DIR stands in for it locally,
 //      ./out otherwise) and write dossier.json with the vendored library.
@@ -96,6 +112,8 @@ export interface Archetype {
   formationBuff?: boolean; ghostEvict?: boolean; rotateCourt?: boolean;
   onPlayFavor?: number; onPlayVeil?: boolean;
   favorGain?: number; veilSpell?: boolean; curtainCall?: boolean;
+  spotlightDiva?: boolean; loyal?: boolean; refreshLedger?: boolean;
+  spotlightShift?: boolean; ledgerSpell?: boolean; finalBow?: boolean;
   text: string;
 }
 export const ARCHETYPES: Archetype[] = [
@@ -150,9 +168,16 @@ export const ARCHETYPES: Archetype[] = [
   { id: "ovation", name: "Standing Ovation", glyph: "👏", kind: "spell", cost: 2, shield: 4, favorGain: 2, text: "Gain 4 shield and 2 Court Favor. The court rises; so does your meter." },
   { id: "drawveil", name: "Draw the Veil", glyph: "🎐", kind: "spell", cost: 1, veilSpell: true, text: "Veil your strongest creature: the next strike into its slot is swallowed, and it is revealed at +2 attack. Draw 1 if none stands." },
   { id: "curtaincall", name: "Curtain Call", glyph: "🎬", kind: "spell", cost: 3, curtainCall: true, text: "Draw 3 cards and gain 1 Court Favor — but every other card in your hand gains 1 rot. The show must go on, quickly." },
+  // --- the Fifth Verse set: spotlight, loyalty and the ledger as cards ---
+  { id: "spotlightdiva", name: "Spotlight Diva", glyph: "💃", kind: "creature", cost: 3, atk: 3, hp: 4, spotlightDiva: true, text: "If summoned into the Spotlight, she arrives +2/+2 and gains 1 Court Favor. She does not share the light." },
+  { id: "oldstagehand", name: "Old Stagehand", glyph: "🧰", kind: "creature", cost: 2, atk: 2, hp: 5, loyal: true, text: "Loyal: promoted Veteran after standing just 1 turn instead of 3. He has held this court up for years." },
+  { id: "ledgerclerk", name: "Glass Ledger Clerk", glyph: "🧮", kind: "creature", cost: 3, atk: 2, hp: 5, refreshLedger: true, text: "When summoned, your Glass Ledger refreshes — you may borrow ink again this duel. Every debt, itemised." },
+  { id: "movespotlight", name: "Move the Spotlight", glyph: "🔦", kind: "spell", cost: 1, spotlightShift: true, text: "Drag the Spotlight one slot right, onto the creature you want lit. Draw 1. The light obeys, briefly." },
+  { id: "signledger", name: "Sign the Glass Ledger", glyph: "🖋️", kind: "spell", cost: 1, ledgerSpell: true, text: "Borrow 3 ink this turn. Next turn the court collects 2 ink of debt. The signature is transparent; so is the price." },
+  { id: "finalbow", name: "The Final Bow", glyph: "🙇", kind: "spell", cost: 3, finalBow: true, text: "Your Veterans gain +2 attack and you gain 1 Favor per Veteran. Draw 2 if none stand. Loyalty, applauded." },
 ];
 
-// ------------------------------------------------------- the 432 cards
+// ------------------------------------------------------- the 486 cards
 export interface Card {
   uid: string; arch: string; house: string; name: string; glyph: string;
   kind: "creature" | "spell"; cost: number; atk: number; hp: number;
@@ -165,6 +190,8 @@ export interface Card {
   formationBuff: boolean; ghostEvict: boolean; rotateCourt: boolean;
   onPlayFavor: number; onPlayVeil: boolean;
   favorGain: number; veilSpell: boolean; curtainCall: boolean;
+  spotlightDiva: boolean; loyal: boolean; refreshLedger: boolean;
+  spotlightShift: boolean; ledgerSpell: boolean; finalBow: boolean;
   extra: string; text: string;
 }
 export const ALL_CARDS: Card[] = ARCHETYPES.flatMap((a) =>
@@ -185,6 +212,9 @@ export const ALL_CARDS: Card[] = ARCHETYPES.flatMap((a) =>
     onPlayFavor: a.onPlayFavor ?? 0, onPlayVeil: !!a.onPlayVeil,
     favorGain: a.favorGain ?? 0,
     veilSpell: !!a.veilSpell, curtainCall: !!a.curtainCall,
+    spotlightDiva: !!a.spotlightDiva, loyal: !!a.loyal,
+    refreshLedger: !!a.refreshLedger, spotlightShift: !!a.spotlightShift,
+    ledgerSpell: !!a.ledgerSpell, finalBow: !!a.finalBow,
     extra: h.extra,
     text: `${a.text} House gift: ${h.gift}.`,
   })),
@@ -219,6 +249,9 @@ export const TRAIT_NAMES = [
   // chapter X traits, one per rival, each bending a Fourth Verse law
   "Favor Thief", "Veil Piercer", "No Intermission", "Applause Eater",
   "The Unveiled Saint", "The Fourth Verse",
+  // chapter XI traits, one per rival, each bending a Fifth Verse law
+  "Spotlight Thief", "Veteran Hunter", "Ledger Shark", "Diva's Rival",
+  "The Unbowed Saint", "The Fifth Verse",
 ] as const;
 
 export const BLESSINGS = [
@@ -236,6 +269,8 @@ export const BLESSINGS = [
   "Blessing of Standards", "Blessing of Evictions", "Blessing of the Third Verse",
   "Blessing of Favor", "Blessing of Veils", "Blessing of the Intermission",
   "Blessing of Ovations", "Blessing of Curtains", "Blessing of the Fourth Verse",
+  "Blessing of the Spotlight", "Blessing of Loyalty", "Blessing of the Ledger",
+  "Blessing of Divas", "Blessing of Stagehands", "Blessing of the Fifth Verse",
 ] as const;
 
 export const CHAPTERS = [
@@ -243,6 +278,7 @@ export const CHAPTERS = [
   "The Kitchen of Storms", "The Chapel of Mirrors", "The Ninth Court Itself",
   "Beyond the Ninth Court", "The Court of the Second Verse",
   "The Court of the Third Verse", "The Court of the Fourth Verse",
+  "The Court of the Fifth Verse",
 ] as const;
 
 export const RIVAL_NAMES: Array<[string, string]> = [
@@ -276,18 +312,20 @@ export const RIVAL_NAMES: Array<[string, string]> = [
   ["The Favor Thief", "your applause is in her pocket"], ["The Veil Piercer", "no cloth stops her needle"],
   ["Madame No Intermission", "the show does not pause for you"], ["The Applause Eater", "he dines on standing ovations"],
   ["The Unveiled Saint", "her reveal shakes the court"], ["YOU, IN THE FOURTH VERSE", "you, applauded by yourself"],
+  ["The Spotlight Thief", "she stands where your light was going"], ["The Veteran Hunter", "old soldiers, fresh graves"],
+  ["The Ledger Shark", "your debt, at his interest"], ["The Diva's Rival", "two spotlights, one stage"],
+  ["The Unbowed Saint", "her veterans never kneel"], ["YOU, IN THE FIFTH VERSE", "you, lit, loyal, and in debt to yourself"],
 ];
 export interface Rival { index: number; name: string; title: string; chapter: number; hp: number; trait: string; houseBias: string; boss: boolean }
 export const RIVALS: Rival[] = RIVAL_NAMES.map(([name, title], i) => ({
   index: i, name, title, chapter: Math.floor(i / 6),
   // Bosses (every chapter's last rival) get a phase two at half health.
-  // Tuned by simulation: the Fourth Verse (applause card draw, veil traps,
-  // the turn-5 intermission draft) lengthens duels and feeds the curated
-  // starter deck, so rivals carry more health than v4 to restore a smooth
-  // chapter ramp over ten chapters.
-  hp: 30 + Math.floor(i / 6) * 4 + (i % 6) + (i % 6 === 5 ? 4 : 0),
-  // Chapters I-VII cycle the first 24 traits; chapters VIII-X rivals each
-  // carry one of the eighteen Second/Third/Fourth Verse traits, in order.
+  // Tuned by simulation: the Fifth Verse (spotlight strikes, veteran
+  // promotions, borrowed ink) raises both courts' damage output, and the
+  // eleventh chapter extends the ramp instead of flattening it.
+  hp: 43 + Math.floor(i / 6) * 5 + (i % 6) + (i % 6 === 5 ? 4 : 0),
+  // Chapters I-VII cycle the first 24 traits; chapters VIII-XI rivals each
+  // carry one of the twenty-four Second-to-Fifth Verse traits, in order.
   trait: i < 42 ? TRAIT_NAMES[i % 24] : TRAIT_NAMES[24 + (i - 42)],
   houseBias: HOUSES[i % HOUSES.length].id,
   boss: i % 6 === 5,
@@ -327,12 +365,16 @@ export function rng(seed: number): () => number {
   };
 }
 
-interface Instance extends Card { rotPips: number; curHp: number; sick: boolean; gen: number; sealed: boolean; veiled: boolean }
+interface Instance extends Card {
+  rotPips: number; curHp: number; sick: boolean; gen: number;
+  sealed: boolean; veiled: boolean; age: number; veteran: boolean;
+}
 interface Side {
   hp: number; maxHp: number; shield: number; ink: number; maxInk: number;
   deck: string[]; hand: Instance[]; court: Array<Instance | null>; echoesSent: number;
   bonusInk: number; housesThisTurn: string[]; recallUsed: boolean;
   ghosts: number[]; sealUsed: boolean; favor: number; veilUsed: boolean;
+  ledgerUsed: boolean; debt: number;
 }
 export interface DuelResult {
   winner: "you" | "foe" | "draw"; turns: number; echoes: number;
@@ -344,6 +386,7 @@ export interface DuelResult {
   seals: number; sealedPlayed: number;
   favorEarned: number; applauses: number; veils: number; veilReveals: number;
   intermissions: number;
+  spotlightStrikes: number; veterans: number; borrows: number; debtPaid: number;
   distinctPlayed: string[];
 }
 
@@ -376,17 +419,36 @@ export const APPLAUSE_COST = 4;
 export const VEIL_REVEAL_ATK = 2;
 /** The Intermission falls at the start of this turn. */
 export const INTERMISSION_TURN = 5;
+/** The Spotlight: attack gained by a creature striking from the lit slot. */
+export const SPOTLIGHT_ATK = 2;
+/** The Spotlight slot on a given round (before Move the Spotlight shifts). */
+export function spotlightSlot(turn: number, shift = 0): number {
+  return ((turn - 1 + shift) % 4 + 4) % 4;
+}
+/** Court Loyalty: turns a creature must stand to be promoted Veteran. */
+export const VETERAN_TURNS = 3;
+/** Court Loyalty promotion: +attack and +health, once per creature. */
+export const VETERAN_BONUS = 2;
+/** The Veteran's Guard: shield the owner gains when a creature is promoted. */
+export const VETERAN_SHIELD = 1;
+/** Turns an Old Stagehand (loyal) must stand to be promoted. */
+export function veteranThreshold(card: { loyal: boolean }): number {
+  return card.loyal ? 1 : VETERAN_TURNS;
+}
+/** The Glass Ledger: ink borrowed now, ink of debt collected next turn. */
+export const LEDGER_BORROW = 3;
+export const LEDGER_DEBT = 2;
 
 // Built around Moon (6), Ember (3), Honey (3) and pairs elsewhere, so the
 // starter deck can actually sound House Chords instead of watching the
-// house-biased rival decks chord alone — and now carries a Court
-// Favourite and Standing Ovation for Favor, a Veilweaver and Draw the
-// Veil for the Veil, and an Intermission Host for the second act.
+// house-biased rival decks chord alone — and now carries a Spotlight
+// Diva and Move the Spotlight for the light, an Old Stagehand for
+// Loyalty, and a Glass Ledger Clerk plus Sign the Glass Ledger for debt.
 const STARTER_DECK = [
-  "moth-ember", "fox-ember", "bolt-ember", "owl-moon", "ovation-moon",
-  "duelist-moon", "recallbell-moon", "standardbearer-moon", "drawveil-tide", "bellringer-tide",
-  "squire-honey", "courtfavourite-honey", "feast-honey", "veilweaver-iron", "vaultkeeper-iron",
-  "knight-glass", "phalanx-glass", "intermissionhost-thorn", "ghostlandlord-grave", "verdict-moon",
+  "spotlightdiva-ember", "fox-ember", "signledger-ember", "owl-moon", "ovation-moon",
+  "duelist-moon", "recallbell-moon", "standardbearer-moon", "movespotlight-tide", "bellringer-tide",
+  "squire-honey", "courtfavourite-honey", "oldstagehand-honey", "veilweaver-iron", "ledgerclerk-iron",
+  "knight-glass", "finalbow-glass", "intermissionhost-thorn", "ghostlandlord-grave", "verdict-moon",
 ];
 
 /** One full AI-vs-AI duel under the exact laws of the browser game. */
@@ -419,6 +481,7 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
       atk: Math.max(0, base.atk + (base.kind === "creature" ? interest : 0)),
       dmg: Math.max(0, base.dmg + (base.kind === "spell" && base.dmg ? interest : 0)),
       rotPips: 0, curHp: base.hp, sick: true, sealed: false, veiled: false,
+      age: 0, veteran: false,
     };
   };
   // THE COURT'S WAGER: the starter AI stakes 4 campaign health in chapters
@@ -426,8 +489,8 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
   // court, not deducted in-duel: a win profits the stake, a loss forfeits it.
   const wager = rival.chapter <= 1 ? 4 : 0;
   const diff = DIFFICULTIES[difficulty];
-  const you: Side = { hp: 38, maxHp: 38, shield: diff.youShield, ink: 3, maxInk: 3, deck: shuffle([...STARTER_DECK]), hand: [], court: [null, null, null, null], echoesSent: 0, bonusInk: 0, housesThisTurn: [], recallUsed: false, ghosts: [0, 0, 0, 0], sealUsed: false, favor: 0, veilUsed: false };
-  const foe: Side = { hp: rival.hp + diff.foeHp, maxHp: rival.hp + diff.foeHp, shield: diff.foeShield, ink: 3, maxInk: 3, deck: shuffle(rivalDeck()), hand: [], court: [null, null, null, null], echoesSent: 0, bonusInk: 0, housesThisTurn: [], recallUsed: false, ghosts: [0, 0, 0, 0], sealUsed: false, favor: 0, veilUsed: false };
+  const you: Side = { hp: 38, maxHp: 38, shield: diff.youShield, ink: 3, maxInk: 3, deck: shuffle([...STARTER_DECK]), hand: [], court: [null, null, null, null], echoesSent: 0, bonusInk: 0, housesThisTurn: [], recallUsed: false, ghosts: [0, 0, 0, 0], sealUsed: false, favor: 0, veilUsed: false, ledgerUsed: false, debt: 0 };
+  const foe: Side = { hp: rival.hp + diff.foeHp, maxHp: rival.hp + diff.foeHp, shield: diff.foeShield, ink: 3, maxInk: 3, deck: shuffle(rivalDeck()), hand: [], court: [null, null, null, null], echoesSent: 0, bonusInk: 0, housesThisTurn: [], recallUsed: false, ghosts: [0, 0, 0, 0], sealUsed: false, favor: 0, veilUsed: false, ledgerUsed: false, debt: 0 };
   let rotBursts = 0, cardsPlayed = 0, moon = ri(MOONS.length);
   let faded = 0, mirrorStrikes = 0, blooms = 0, bossPhase = false;
   let chords = 0, grandChords = 0, recalls = 0, taxed = false;
@@ -435,6 +498,11 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
   let seals = 0, sealedPlayed = 0;
   let favorEarned = 0, applauses = 0, veils = 0, veilReveals = 0;
   let intermissions = 0;
+  let spotlightStrikes = 0, veterans = 0, borrows = 0, debtPaid = 0;
+  // THE SPOTLIGHT: the lit slot moves one step right every round;
+  // Move the Spotlight adds a permanent shift on top of the rotation.
+  let spotShift = 0, currentTurn = 1;
+  const litSlot = () => spotlightSlot(currentTurn, spotShift);
   const distinctPlayed = new Set<string>();
   const draw = (s: Side) => {
     if (!s.deck.length) { s.hp -= 1; return; }
@@ -495,6 +563,14 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
     side.court[best]!.veiled = true; veils++;
     return true;
   };
+  // THE GLASS LEDGER: borrow ink now, owe ink at the start of your next
+  // turn. The free signature is once per duel; the spell and the Clerk
+  // let a duelist sign again, and debts stack in the glass for all to see.
+  const borrowInk = (side: Side) => {
+    side.ink += LEDGER_BORROW;
+    side.debt += LEDGER_DEBT;
+    borrows++;
+  };
   const gift = (side: Side, other: Side, card: Card) => {
     if (card.extra === "draw") draw(side);
     else if (card.extra === "shield") side.shield += 3;
@@ -529,8 +605,13 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
       // every summon, and simulation showed the meter flooding (36 Favor
       // and 10 applauses per duel, duels ballooning past 11 turns). Favor
       // is for theatre — mirrors, grand chords, seals, reveals.
-      const power = moonBonus + chordBonus + ghosts + (card.sealed ? SEAL_POWER : 0);
-      side.court[slot] = { ...card, atk: card.atk + power, curHp: card.hp + moonBonus + ghosts, sick: true, rotPips: 0 };
+      // A Spotlight Diva summoned into the lit slot arrives +2/+2.
+      const divaLit = card.spotlightDiva && slot === litSlot();
+      const power = moonBonus + chordBonus + ghosts + (card.sealed ? SEAL_POWER : 0) +
+        (divaLit ? 2 : 0);
+      side.court[slot] = { ...card, atk: card.atk + power, curHp: card.hp + moonBonus + ghosts + (divaLit ? 2 : 0), sick: true, rotPips: 0, age: 0, veteran: false };
+      if (divaLit) gainFavor(side, 1);
+      if (card.refreshLedger) side.ledgerUsed = false;
       if (card.banner) {
         // Standard-Bearer: allies already standing beside it gain +1 attack.
         for (const n of [slot - 1, slot + 1])
@@ -581,7 +662,7 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
         const empty = side.court.findIndex((c) => !c);
         const strongest = other.court.filter(Boolean).sort((a, b) => b!.atk - a!.atk)[0];
         if (empty >= 0 && strongest)
-          side.court[empty] = { ...strongest, gen: strongest.gen + 1, curHp: strongest.hp, sick: true, rotPips: 0, sealed: false, veiled: false };
+          side.court[empty] = { ...strongest, gen: strongest.gen + 1, curHp: strongest.hp, sick: true, rotPips: 0, sealed: false, veiled: false, age: 0, veteran: false };
       }
       if (card.bloodDraw) { hurt(side, 3); for (let i = 0; i < card.bloodDraw; i++) draw(side); }
       if (card.recallSpell && !recallStrongest(side, other)) draw(side);
@@ -589,7 +670,7 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
         const empty = side.court.findIndex((c) => !c);
         const strongest = side.court.filter(Boolean).sort((a, b) => b!.atk - a!.atk)[0];
         if (empty >= 0 && strongest)
-          side.court[empty] = { ...strongest, gen: strongest.gen + 1, curHp: strongest.hp, sick: true, rotPips: 0, sealed: false, veiled: false };
+          side.court[empty] = { ...strongest, gen: strongest.gen + 1, curHp: strongest.hp, sick: true, rotPips: 0, sealed: false, veiled: false, age: 0, veteran: false };
         else { draw(side); draw(side); }
       }
       if (card.shieldTax) {
@@ -624,6 +705,20 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
         draw(side); draw(side); draw(side);
         gainFavor(side, 1);
       }
+      if (card.spotlightShift) {
+        // Move the Spotlight: drag the light one slot right and draw.
+        spotShift++;
+        draw(side);
+      }
+      if (card.ledgerSpell) borrowInk(side);
+      if (card.finalBow) {
+        // The Final Bow: veterans are applauded into +2 attack and Favor.
+        const vets = side.court.filter((c) => c && c.veteran);
+        if (vets.length) {
+          vets.forEach((c) => { c!.atk += 2 + sealBonus; });
+          gainFavor(side, vets.length);
+        } else { draw(side); draw(side); }
+      }
       sendEcho(side, other, card);
     }
     if (chord >= 1) {
@@ -634,6 +729,14 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
     return true;
   };
   const aiPlay = (side: Side, other: Side, turn: number) => {
+    // Ledger policy: sign once, from turn 2, only when borrowing actually
+    // unlocks a real card (cost above ink but within the loan) — tempo
+    // bought for nothing is just debt.
+    if (!side.ledgerUsed && turn >= 2 &&
+        side.hand.some((c) => c.cost > side.ink && c.cost <= side.ink + LEDGER_BORROW && c.cost >= 4)) {
+      borrowInk(side);
+      side.ledgerUsed = true;
+    }
     // Applause policy: spend Favor when the hand runs thin, health is
     // missing, or the meter is full and further theatre would be wasted.
     if (side.favor >= APPLAUSE_COST &&
@@ -689,11 +792,13 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
           if (!spell || !play(side, other, spell[1], -1)) return;
           continue;
         }
-        // Placement is a duel of three geometries: Mirror resonance (+2
-        // facing your own archetype), Formation (+1 per adjacent ally) and
-        // Haunted Slots (ghosts inherited as +1/+1) — plus open face damage.
+        // Placement is a duel of four geometries: Mirror resonance (+2
+        // facing your own archetype), Formation (+1 per adjacent ally),
+        // Haunted Slots (ghosts inherited as +1/+1) and the Spotlight
+        // (the lit slot strikes +2; a Diva summoned there arrives +2/+2).
         const slotScore = (i: number) =>
           (other.court[i]?.arch === card.arch ? 4 : 0) +
+          (i === litSlot() ? 2.5 + (card.spotlightDiva ? 3 : 0) : 0) +
           formationBonus(side.court, i) * 1.5 +
           // A Standard-Bearer buffs every neighbour it lands beside, so a
           // slot flanked on both sides is worth double to the banner.
@@ -712,6 +817,9 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
       // COURT FORMATION: allies standing beside the striker add +1 each.
       const formation = formationBonus(side.court, i);
       if (formation > 0) formationStrikes++;
+      // THE SPOTLIGHT: the lit slot strikes harder — the court is a stage.
+      const spotlight = i === litSlot() ? SPOTLIGHT_ATK : 0;
+      if (spotlight) spotlightStrikes++;
       const def = other.court[i];
       if (def && def.veiled) {
         // THE VEIL: the strike is swallowed whole — no damage either way —
@@ -722,11 +830,11 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
         // Mirror resonance: striking your own archetype across the court +2.
         const resonance = def.arch === c.arch ? 2 : 0;
         if (resonance) { mirrorStrikes++; gainFavor(side, 1); }
-        def.curHp -= c.atk + formation + resonance; c.curHp -= def.atk;
+        def.curHp -= c.atk + formation + resonance + spotlight; c.curHp -= def.atk;
         if (def.extra === "thorns") c.curHp -= 1;
         if (def.curHp <= 0) kill(other, side, i);
         if (c.curHp <= 0 && side.court[i] === c) kill(side, other, i);
-      } else hurt(other, c.atk + formation);
+      } else hurt(other, c.atk + formation + spotlight);
       if (you.hp <= 0 || foe.hp <= 0) return;
     }
   };
@@ -744,14 +852,35 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
   };
   const startTurn = (side: Side, turn: number) => {
     if (turn > 1) side.maxInk = Math.min(8, side.maxInk + 1);
-    side.ink = side.maxInk + side.bonusInk; side.bonusInk = 0;
+    // THE GLASS LEDGER collects: borrowed ink is repaid before you play.
+    const due = side.debt;
+    side.ink = Math.max(0, side.maxInk + side.bonusInk - due);
+    if (due > 0) { debtPaid += due; side.debt = 0; }
+    side.bonusInk = 0;
     side.housesThisTurn = [];
-    side.court.forEach((c) => { if (c) c.sick = false; });
+    side.court.forEach((c) => {
+      if (!c) return;
+      c.sick = false;
+      // COURT LOYALTY: standing through your turns promotes a Veteran —
+      // +2/+2, 1 Favor and the Veteran's Guard (+1 shield), once.
+      // Old Stagehands need only one turn.
+      c.age++;
+      if (!c.veteran && c.age >= veteranThreshold(c)) {
+        c.veteran = true;
+        c.atk += VETERAN_BONUS;
+        c.hp += VETERAN_BONUS;
+        c.curHp += VETERAN_BONUS;
+        side.shield += VETERAN_SHIELD;
+        veterans++;
+        gainFavor(side, 1);
+      }
+    });
     draw(side);
   };
   for (let i = 0; i < 5; i++) { draw(you); draw(foe); }
   let turn = 1;
   for (; turn <= 60; turn++) {
+    currentTurn = turn; // the Spotlight rotates with the round
     // THE COURT TAX: overtime rent, escalating, shield first. If the tax
     // fells both duelists, the one left less dead wins — almost no draws.
     if (turn > TAX_START_TURN) {
@@ -802,6 +931,7 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
     bossPhase, chords, grandChords, recalls, taxed,
     formationStrikes, ghostsCreated, ghostsConsumed, seals, sealedPlayed,
     favorEarned, applauses, veils, veilReveals, intermissions,
+    spotlightStrikes, veterans, borrows, debtPaid,
     distinctPlayed: [...distinctPlayed],
   };
 }
@@ -815,6 +945,8 @@ export interface BalanceReport {
   avgSeals: number; avgSealedPlayed: number;
   avgFavorEarned: number; avgApplauses: number; avgVeils: number;
   avgVeilReveals: number; intermissionRate: number;
+  avgSpotlightStrikes: number; avgVeterans: number;
+  avgBorrows: number; avgDebtPaid: number;
   wagerDuels: number; wagerWins: number; wagerNetHp: number;
   bossDuels: number; bossPhaseRate: number;
   distinctCardsPlayed: number; distinctCardsInWins: number;
@@ -822,15 +954,16 @@ export interface BalanceReport {
   difficultyWinRates: Record<Difficulty, number>;
   sweepDuels: number;
 }
-/** Main ladder: every one of the 60 rivals, 50 seeded rematches each (3000
+/** Main ladder: every one of the 66 rivals, 50 seeded rematches each (3300
  *  duels at Court difficulty), plus a difficulty sweep of 20 rematches per
- *  rival at each of Story / Court / Ninth (3600 more). */
+ *  rival at each of Story / Court / Ninth (3960 more). */
 export function balanceReport(): BalanceReport {
   let youWins = 0, foeWins = 0, draws = 0, turns = 0, echoes = 0, bursts = 0, played = 0, duels = 0;
   let faded = 0, mirrors = 0, blooms = 0, wagerDuels = 0, wagerWins = 0, wagerNetHp = 0;
   let bossDuels = 0, bossPhases = 0, chords = 0, grandChords = 0, recalls = 0, taxedDuels = 0;
   let formation = 0, ghostsMade = 0, ghostsEaten = 0, seals = 0, sealedPlayed = 0;
   let favor = 0, applauses = 0, veils = 0, veilReveals = 0, intermissions = 0;
+  let spotlight = 0, veterans = 0, borrows = 0, debtPaid = 0;
   const distinct = new Set<string>(), distinctWins = new Set<string>();
   const chapterWins = CHAPTERS.map(() => 0), chapterDuels = CHAPTERS.map(() => 0);
   for (const rival of RIVALS) {
@@ -843,6 +976,8 @@ export function balanceReport(): BalanceReport {
       ghostsEaten += r.ghostsConsumed; seals += r.seals; sealedPlayed += r.sealedPlayed;
       favor += r.favorEarned; applauses += r.applauses; veils += r.veils;
       veilReveals += r.veilReveals; intermissions += r.intermissions;
+      spotlight += r.spotlightStrikes; veterans += r.veterans;
+      borrows += r.borrows; debtPaid += r.debtPaid;
       if (r.taxed) taxedDuels++;
       r.distinctPlayed.forEach((u) => distinct.add(u));
       chapterDuels[rival.chapter]++;
@@ -881,6 +1016,8 @@ export function balanceReport(): BalanceReport {
     avgFavorEarned: avg(favor), avgApplauses: avg(applauses),
     avgVeils: avg(veils), avgVeilReveals: avg(veilReveals),
     intermissionRate: pct(intermissions, duels),
+    avgSpotlightStrikes: avg(spotlight), avgVeterans: avg(veterans),
+    avgBorrows: avg(borrows), avgDebtPaid: avg(debtPaid),
     wagerDuels, wagerWins, wagerNetHp, bossDuels,
     bossPhaseRate: pct(bossPhases, bossDuels),
     distinctCardsPlayed: distinct.size, distinctCardsInWins: distinctWins.size,
@@ -912,7 +1049,7 @@ export function handIn(outDir: string): string {
 
 function main(): void {
   const report = balanceReport();
-  console.log("ECHO COURT — 432 cards that arm your enemy, and fade");
+  console.log("ECHO COURT — 486 cards that arm your enemy, and fade");
   console.log(`scale: ${SCALE.cards} cards (${SCALE.creatures} creatures + ${SCALE.spells} spells) = ` +
     `${SCALE.archetypes} archetypes x ${SCALE.houses} houses; ${SCALE.rivals} rivals in ${SCALE.chapters} chapters ` +
     `(${SCALE.bosses} bosses with a phase two); ${SCALE.traits} traits; ${SCALE.blessings} blessings; ${SCALE.moons} moon phases; 3 difficulties`);
@@ -929,6 +1066,10 @@ function main(): void {
     `${report.avgApplauses} applauses spent (draw 2, heal 3), ` +
     `${report.avgVeils} veils drawn (${report.avgVeilReveals} revealed at +${VEIL_REVEAL_ATK} attack), ` +
     `intermission draft reached in ${report.intermissionRate}% of duels`);
+  console.log(`fifth verse: ${report.avgSpotlightStrikes} spotlight strikes at +${SPOTLIGHT_ATK} attack, ` +
+    `${report.avgVeterans} veterans promoted (+${VETERAN_BONUS}/+${VETERAN_BONUS}), ` +
+    `${report.avgBorrows} glass-ledger signatures borrowing ${LEDGER_BORROW} ink ` +
+    `(${report.avgDebtPaid} ink of debt collected) per duel`);
   console.log(`chapters: starter win rate by chapter ${report.chapterWinRates.map((w) => w + "%").join(" / ")}; ` +
     `difficulty sweep (${report.sweepDuels} duels): Story ${report.difficultyWinRates.story}% / Court ${report.difficultyWinRates.court}% / Ninth ${report.difficultyWinRates.ninth}% starter wins; ` +
     `wager policy (stake 4 in chapters I-II): ${report.wagerWins}/${report.wagerDuels} won, net ${report.wagerNetHp >= 0 ? "+" : ""}${report.wagerNetHp} HP; ` +
