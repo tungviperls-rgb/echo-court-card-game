@@ -1,7 +1,7 @@
 // ECHO COURT — a card duel where every card you play arms your enemy.
-// 324 cards (36 archetypes x 9 houses), 48 rivals in 8 chapters, 30 rival
-// traits, 30 blessings, 8 moon phases, boss phase-twos, 3 difficulties,
-// and seven laws:
+// 378 cards (42 archetypes x 9 houses), 54 rivals in 9 chapters, 36 rival
+// traits, 36 blessings, 8 moon phases, boss phase-twos, 3 difficulties,
+// and ten laws:
 //   THE ECHO LAW — cast a spell or lose a creature and an Echo copy of that
 //     card shuffles into your opponent's deck, to be played back at you.
 //     Your strongest card is a loan; it returns with interest.
@@ -23,14 +23,23 @@
 //   THE RECALL BELL — once per duel, ring it to call your strongest echo
 //     back out of the rival's deck into your hand, one generation older.
 //     Ring early for a small loan, or wait and reclaim a monster.
-//   THE COURT TAX — from turn 13 the court taxes both duelists every round
+//   THE COURT TAX — from turn 11 the court taxes both duelists every round
 //     (1, then 2, then 3... damage, shield first). No duel stalls forever;
 //     a turtle court is a court that pays rent in blood.
+//   COURT FORMATION — a creature strikes harder with allies beside it:
+//     +1 attack per living neighbour in an adjacent slot (max +2). Where
+//     you stand is now a weapon, not just whom you face.
+//   HAUNTED SLOTS — a fallen creature leaves a ghost in its slot (cap 3).
+//     The next creature summoned there inherits +1/+1 per ghost, consuming
+//     them: death is terrain, and a cheap sacrifice can furnish a throne.
+//   THE SEALED CARD — once per duel, seal a card in your hand under court
+//     wax: it stops rotting and gains +2 power when finally played — but
+//     its echo returns fresh at gen-1, interest and all. Patience, priced.
 //
 // Entrypoint (Node 22, standard library only), two jobs:
 //   1. Prove the design: run seeded AI-vs-AI duels through the same rules
 //      the browser game uses and print the balance report (deterministic):
-//      a main ladder over all 48 rivals plus a 3-difficulty sweep.
+//      a main ladder over all 54 rivals plus a 3-difficulty sweep.
 //   2. Hand in: copy game/ + screenshots/ to the output directory
 //      (/output in the grader; MAKEFUN_OUTPUT_DIR stands in for it locally,
 //      ./out otherwise) and write dossier.json with the vendored library.
@@ -70,6 +79,8 @@ export interface Archetype {
   fade?: boolean; mirrorCopy?: boolean; bloodDraw?: number; onPlayDraw?: number;
   onPlayPurge?: boolean; onPlayStealShield?: number; secondVerse?: boolean;
   recallSpell?: boolean; encore?: boolean; shieldTax?: number;
+  banner?: boolean; deathHaunt?: number; refreshSeal?: boolean;
+  formationBuff?: boolean; ghostEvict?: boolean; rotateCourt?: boolean;
   text: string;
 }
 export const ARCHETYPES: Archetype[] = [
@@ -110,9 +121,16 @@ export const ARCHETYPES: Archetype[] = [
   { id: "recallbell", name: "Ring the Recall Bell", glyph: "🔔", kind: "spell", cost: 2, recallSpell: true, text: "Call your strongest echo back from the rival's deck into your hand, a generation older. Draw 1 if none waits." },
   { id: "encore", name: "Encore, Encore", glyph: "🎭", kind: "spell", cost: 3, encore: true, text: "Summon an echo copy of your strongest creature. Draw 2 if your court is empty." },
   { id: "courttax", name: "The Court Tax", glyph: "🏛️", kind: "spell", cost: 2, shieldTax: 4, text: "The rival pays up to 4 shield to you. If they have none, deal 2 damage instead." },
+  // --- the Third Verse set: formation, haunting and the seal made into cards ---
+  { id: "standardbearer", name: "Standard-Bearer", glyph: "🚩", kind: "creature", cost: 3, atk: 2, hp: 5, banner: true, text: "When summoned, allies beside it gain +1 attack. Hold the line, hold the court." },
+  { id: "ghostlandlord", name: "Ghost Landlord", glyph: "👻", kind: "creature", cost: 4, atk: 3, hp: 5, deathHaunt: 2, text: "When it falls, it leaves 2 ghosts in its slot. Rent is due from the dead." },
+  { id: "sealkeeper", name: "Seal Keeper", glyph: "🔏", kind: "creature", cost: 2, atk: 1, hp: 4, refreshSeal: true, text: "When summoned, your Seal refreshes — you may seal another card this duel." },
+  { id: "phalanx", name: "Raise the Phalanx", glyph: "🛡️", kind: "spell", cost: 2, formationBuff: true, text: "Your creatures gain +1 attack, and +1 more for each with an ally beside it." },
+  { id: "evict", name: "Evict the Ghosts", glyph: "🧹", kind: "spell", cost: 2, ghostEvict: true, text: "Clear the ghosts from the rival's slots. Deal 1 damage per ghost cleared; draw 1 if none haunt." },
+  { id: "changeseats", name: "Change Seats", glyph: "🔄", kind: "spell", cost: 1, rotateCourt: true, text: "Rotate your court one slot left — new neighbours, new mirrors. Draw 1." },
 ];
 
-// ------------------------------------------------------- the 324 cards
+// ------------------------------------------------------- the 378 cards
 export interface Card {
   uid: string; arch: string; house: string; name: string; glyph: string;
   kind: "creature" | "spell"; cost: number; atk: number; hp: number;
@@ -121,6 +139,8 @@ export interface Card {
   fade: boolean; mirrorCopy: boolean; bloodDraw: number; onPlayDraw: number;
   onPlayPurge: boolean; onPlayStealShield: number; secondVerse: boolean;
   recallSpell: boolean; encore: boolean; shieldTax: number;
+  banner: boolean; deathHaunt: number; refreshSeal: boolean;
+  formationBuff: boolean; ghostEvict: boolean; rotateCourt: boolean;
   extra: string; text: string;
 }
 export const ALL_CARDS: Card[] = ARCHETYPES.flatMap((a) =>
@@ -134,7 +154,11 @@ export const ALL_CARDS: Card[] = ARCHETYPES.flatMap((a) =>
     bloodDraw: a.bloodDraw ?? 0, onPlayDraw: a.onPlayDraw ?? 0,
     onPlayPurge: !!a.onPlayPurge, onPlayStealShield: a.onPlayStealShield ?? 0,
     secondVerse: !!a.secondVerse, recallSpell: !!a.recallSpell,
-    encore: !!a.encore, shieldTax: a.shieldTax ?? 0, extra: h.extra,
+    encore: !!a.encore, shieldTax: a.shieldTax ?? 0,
+    banner: !!a.banner, deathHaunt: a.deathHaunt ?? 0,
+    refreshSeal: !!a.refreshSeal, formationBuff: !!a.formationBuff,
+    ghostEvict: !!a.ghostEvict, rotateCourt: !!a.rotateCourt,
+    extra: h.extra,
     text: `${a.text} House gift: ${h.gift}.`,
   })),
 );
@@ -162,6 +186,9 @@ export const TRAIT_NAMES = [
   // chapter VIII traits, one per rival, each bending a Second Verse law
   "Chordbreaker", "Bell Thief", "Tax Collector", "Rot Shepherd",
   "Grand Choirmaster", "The Final Verse",
+  // chapter IX traits, one per rival, each bending a Third Verse law
+  "Phalanx Breaker", "Ghost Tax", "Seal Thief", "Landlord of Ghosts",
+  "The Unsealed Saint", "The Third Verse",
 ] as const;
 
 export const BLESSINGS = [
@@ -175,12 +202,15 @@ export const BLESSINGS = [
   "Blessing of Stakes", "Blessing of Undertakers", "Blessing of Sphinxes",
   "Blessing of Chords", "Blessing of the Recall", "Blessing of Vaults",
   "Blessing of Encores", "Blessing of Taxes Paid", "Blessing of the Second Verse",
+  "Blessing of Formation", "Blessing of Hauntings", "Blessing of the Seal",
+  "Blessing of Standards", "Blessing of Evictions", "Blessing of the Third Verse",
 ] as const;
 
 export const CHAPTERS = [
   "The Foyer of Small Debts", "The Greenhouse of Thorns", "The Flooded Archive",
   "The Kitchen of Storms", "The Chapel of Mirrors", "The Ninth Court Itself",
   "Beyond the Ninth Court", "The Court of the Second Verse",
+  "The Court of the Third Verse",
 ] as const;
 
 export const RIVAL_NAMES: Array<[string, string]> = [
@@ -208,17 +238,21 @@ export const RIVAL_NAMES: Array<[string, string]> = [
   ["The Chordbreaker", "she hears your second verse coming"], ["The Bell Thief", "your recall bell is in his pocket"],
   ["The Tax Collector", "the court tax starts early for you"], ["Rot Shepherd Anselm", "he herds your bursting hand"],
   ["Grand Choirmaster Vale", "her chords draw the whole choir"], ["YOU, IN THE SECOND VERSE", "you, harmonising with yourself"],
+  ["The Phalanx Breaker", "she counts your neighbours, then removes them"], ["Madame Ghost Tax", "rent is due on every haunting"],
+  ["The Seal Thief", "your wax is in his pocket"], ["Landlord of Ghosts", "every slot here is let to the dead"],
+  ["The Unsealed Saint", "her seal breaks like thunder"], ["YOU, IN THE THIRD VERSE", "you, in formation with yourself"],
 ];
 export interface Rival { index: number; name: string; title: string; chapter: number; hp: number; trait: string; houseBias: string; boss: boolean }
 export const RIVALS: Rival[] = RIVAL_NAMES.map(([name, title], i) => ({
   index: i, name, title, chapter: Math.floor(i / 6),
   // Bosses (every chapter's last rival) get a phase two at half health.
-  // Tuned by simulation: the v2 curve (18 + 3/chapter) collapsed the
-  // starter win rate to 26% once chord-aware AI favoured the house-biased
-  // rival decks; this gentler curve restores a smooth chapter ramp.
-  hp: 14 + Math.floor(i / 6) * 2 + (i % 6) + (i % 6 === 5 ? 3 : 0),
-  // Chapters I-VII cycle the first 24 traits; chapter VIII rivals each
-  // carry one of the six Second Verse traits, in order.
+  // Tuned by simulation: Formation strikes and ghost inheritance roughly
+  // doubled damage per turn in v4 (avg duel 10.7 -> 6.8 turns at the v3
+  // curve, starter win rate 76.6%), so rivals carry far more health to
+  // restore a smooth chapter ramp over nine chapters.
+  hp: 26 + Math.floor(i / 6) * 4 + (i % 6) + (i % 6 === 5 ? 4 : 0),
+  // Chapters I-VII cycle the first 24 traits; chapters VIII-IX rivals each
+  // carry one of the twelve Second/Third Verse traits, in order.
   trait: i < 42 ? TRAIT_NAMES[i % 24] : TRAIT_NAMES[24 + (i - 42)],
   houseBias: HOUSES[i % HOUSES.length].id,
   boss: i % 6 === 5,
@@ -241,8 +275,10 @@ export const DIFFICULTIES: Record<Difficulty, { foeHp: number; foeShield: number
   ninth: { foeHp: 4, foeShield: 4, youShield: 0 },
 };
 
-/** The Court Tax starts after this turn (overtime anti-stall). */
-export const TAX_START_TURN = 12;
+/** The Court Tax starts after this turn (overtime anti-stall). Formation
+ *  and ghosts shortened the average duel, so the tax now falls from
+ *  turn 11 instead of 13 — still overtime, still escalating. */
+export const TAX_START_TURN = 10;
 
 // ------------------------------------------------------- seeded simulation
 /** Deterministic PRNG (mulberry32): same seed, same duels, every run. */
@@ -256,11 +292,12 @@ export function rng(seed: number): () => number {
   };
 }
 
-interface Instance extends Card { rotPips: number; curHp: number; sick: boolean; gen: number }
+interface Instance extends Card { rotPips: number; curHp: number; sick: boolean; gen: number; sealed: boolean }
 interface Side {
   hp: number; maxHp: number; shield: number; ink: number; maxInk: number;
   deck: string[]; hand: Instance[]; court: Array<Instance | null>; echoesSent: number;
   bonusInk: number; housesThisTurn: string[]; recallUsed: boolean;
+  ghosts: number[]; sealUsed: boolean;
 }
 export interface DuelResult {
   winner: "you" | "foe" | "draw"; turns: number; echoes: number;
@@ -268,6 +305,8 @@ export interface DuelResult {
   faded: number; mirrorStrikes: number; blooms: number;
   wager: number; wagerNet: number; bossPhase: boolean;
   chords: number; grandChords: number; recalls: number; taxed: boolean;
+  formationStrikes: number; ghostsCreated: number; ghostsConsumed: number;
+  seals: number; sealedPlayed: number;
   distinctPlayed: string[];
 }
 
@@ -281,14 +320,28 @@ export function chordLevel(housesThisTurn: string[], house: string): number {
   return housesThisTurn.filter((h) => h === house).length;
 }
 
-// Built around Moon (5), Ember (3), Honey (3) and pairs elsewhere, so the
+/** Court Formation: +1 attack per living ally in an adjacent slot (max +2). */
+export function formationBonus(court: Array<unknown>, slot: number): number {
+  let bonus = 0;
+  if (slot > 0 && court[slot - 1]) bonus++;
+  if (slot < court.length - 1 && court[slot + 1]) bonus++;
+  return bonus;
+}
+
+/** Haunted Slots cap: a slot holds at most this many ghosts. */
+export const GHOST_CAP = 3;
+/** The Sealed Card: power gained when a sealed card is finally played. */
+export const SEAL_POWER = 2;
+
+// Built around Moon (6), Ember (3), Honey (3) and pairs elsewhere, so the
 // starter deck can actually sound House Chords instead of watching the
-// house-biased rival decks chord alone.
+// house-biased rival decks chord alone — and now carries a Standard-Bearer
+// for Formation, a Ghost Landlord for Haunted Slots and Raise the Phalanx.
 const STARTER_DECK = [
   "moth-ember", "fox-ember", "bolt-ember", "owl-moon", "wall-moon",
-  "duelist-moon", "recallbell-moon", "fade-moon", "steal-tide", "bellringer-tide",
+  "duelist-moon", "recallbell-moon", "standardbearer-moon", "steal-tide", "bellringer-tide",
   "squire-honey", "bard-honey", "feast-honey", "squire-iron", "vaultkeeper-iron",
-  "knight-glass", "serpent-glass", "witch-thorn", "cat-grave", "verdict-moon",
+  "knight-glass", "phalanx-glass", "witch-thorn", "ghostlandlord-grave", "verdict-moon",
 ];
 
 /** One full AI-vs-AI duel under the exact laws of the browser game. */
@@ -320,7 +373,7 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
       ...base, gen,
       atk: Math.max(0, base.atk + (base.kind === "creature" ? interest : 0)),
       dmg: Math.max(0, base.dmg + (base.kind === "spell" && base.dmg ? interest : 0)),
-      rotPips: 0, curHp: base.hp, sick: true,
+      rotPips: 0, curHp: base.hp, sick: true, sealed: false,
     };
   };
   // THE COURT'S WAGER: the starter AI stakes 4 campaign health in chapters
@@ -328,11 +381,13 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
   // court, not deducted in-duel: a win profits the stake, a loss forfeits it.
   const wager = rival.chapter <= 1 ? 4 : 0;
   const diff = DIFFICULTIES[difficulty];
-  const you: Side = { hp: 38, maxHp: 38, shield: diff.youShield, ink: 3, maxInk: 3, deck: shuffle([...STARTER_DECK]), hand: [], court: [null, null, null, null], echoesSent: 0, bonusInk: 0, housesThisTurn: [], recallUsed: false };
-  const foe: Side = { hp: rival.hp + diff.foeHp, maxHp: rival.hp + diff.foeHp, shield: diff.foeShield, ink: 3, maxInk: 3, deck: shuffle(rivalDeck()), hand: [], court: [null, null, null, null], echoesSent: 0, bonusInk: 0, housesThisTurn: [], recallUsed: false };
+  const you: Side = { hp: 38, maxHp: 38, shield: diff.youShield, ink: 3, maxInk: 3, deck: shuffle([...STARTER_DECK]), hand: [], court: [null, null, null, null], echoesSent: 0, bonusInk: 0, housesThisTurn: [], recallUsed: false, ghosts: [0, 0, 0, 0], sealUsed: false };
+  const foe: Side = { hp: rival.hp + diff.foeHp, maxHp: rival.hp + diff.foeHp, shield: diff.foeShield, ink: 3, maxInk: 3, deck: shuffle(rivalDeck()), hand: [], court: [null, null, null, null], echoesSent: 0, bonusInk: 0, housesThisTurn: [], recallUsed: false, ghosts: [0, 0, 0, 0], sealUsed: false };
   let rotBursts = 0, cardsPlayed = 0, moon = ri(MOONS.length);
   let faded = 0, mirrorStrikes = 0, blooms = 0, bossPhase = false;
   let chords = 0, grandChords = 0, recalls = 0, taxed = false;
+  let formationStrikes = 0, ghostsCreated = 0, ghostsConsumed = 0;
+  let seals = 0, sealedPlayed = 0;
   const distinctPlayed = new Set<string>();
   const draw = (s: Side) => {
     if (!s.deck.length) { s.hp -= 1; return; }
@@ -343,13 +398,19 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
   };
   const hurt = (s: Side, n: number) => { const b = Math.min(s.shield, n); s.shield -= b; s.hp -= n - b; };
   // THE ECHO LAW: a played spell / fallen creature copies into the other
-  // deck one generation older than the card that spawned it.
+  // deck one generation older than the card that spawned it. A SEALED card
+  // is the exception: its echo returns fresh at gen-1, interest and all —
+  // the price of the wax.
   const sendEcho = (from: Side, to: Side, card: Instance) => {
-    to.deck.splice(ri(to.deck.length + 1), 0, `echo:${card.gen + 1}:${card.uid}`); from.echoesSent++;
+    const gen = card.sealed ? 1 : card.gen + 1;
+    to.deck.splice(ri(to.deck.length + 1), 0, `echo:${gen}:${card.uid}`); from.echoesSent++;
   };
   const kill = (side: Side, other: Side, slot: number) => {
     const c = side.court[slot]; if (!c) return;
     side.court[slot] = null; sendEcho(side, other, c);
+    // HAUNTED SLOTS: the fallen leave ghosts behind (Ghost Landlords, two).
+    const left = Math.min(GHOST_CAP - side.ghosts[slot], c.deathHaunt || 1);
+    side.ghosts[slot] += left; ghostsCreated += left;
   };
   // THE RECALL BELL: pull the strongest echo waiting in the other deck back
   // into your hand, one generation older. Returns false when none waits.
@@ -384,6 +445,7 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
     if (!card || card.cost > side.ink) return false;
     if (card.kind === "creature" && (slot < 0 || side.court[slot])) return false;
     side.ink -= card.cost; side.hand.splice(idx, 1); cardsPlayed++;
+    if (card.sealed) sealedPlayed++;
     distinctPlayed.add(card.uid);
     const moonBonus = MOONS[moon].house === card.house ? 1 : 0;
     // HOUSE CHORDS: a repeat house this turn sounds a chord (+1 power,
@@ -394,8 +456,18 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
     if (chord === 1) chords++;
     if (chord >= 2) grandChords++;
     if (card.kind === "creature") {
-      const power = moonBonus + chordBonus;
-      side.court[slot] = { ...card, atk: card.atk + power, curHp: card.hp + moonBonus, sick: true, rotPips: 0 };
+      // HAUNTED SLOTS + THE SEAL: ghosts in the slot are inherited as
+      // +1/+1 each; a sealed creature arrives +2 attack stronger.
+      const ghosts = side.ghosts[slot];
+      side.ghosts[slot] = 0; ghostsConsumed += ghosts;
+      const power = moonBonus + chordBonus + ghosts + (card.sealed ? SEAL_POWER : 0);
+      side.court[slot] = { ...card, atk: card.atk + power, curHp: card.hp + moonBonus + ghosts, sick: true, rotPips: 0 };
+      if (card.banner) {
+        // Standard-Bearer: allies already standing beside it gain +1 attack.
+        for (const n of [slot - 1, slot + 1])
+          if (side.court[n]) side.court[n]!.atk += 1;
+      }
+      if (card.refreshSeal) side.sealUsed = false;
       for (let i = 0; i < card.onPlayDraw; i++) draw(side);
       if (card.onPlayPurge) {
         const at = other.deck.findIndex((raw) => raw.startsWith("echo:"));
@@ -408,11 +480,12 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
       if (card.secondVerse && side.housesThisTurn.length > 1)
         side.court.forEach((c) => { if (c) c.atk += 1; });
     } else {
-      let dmg = card.dmg + moonBonus + (card.dmg ? chordBonus : 0);
-      if (card.gamble) dmg = 1 + ri(6) + chordBonus;
+      const sealBonus = card.sealed ? SEAL_POWER : 0;
+      let dmg = card.dmg + moonBonus + (card.dmg ? chordBonus + sealBonus : 0);
+      if (card.gamble) dmg = 1 + ri(6) + chordBonus + sealBonus;
       if (dmg > 0) hurt(other, dmg);
-      if (card.heal) side.hp = Math.min(side.maxHp, side.hp + card.heal + chordBonus);
-      if (card.shield) side.shield += card.shield + chordBonus;
+      if (card.heal) side.hp = Math.min(side.maxHp, side.hp + card.heal + chordBonus + sealBonus);
+      if (card.shield) side.shield += card.shield + chordBonus + sealBonus;
       for (let i = 0; i < card.draw; i++) draw(side);
       if (card.rot) other.hand.forEach((c) => { c.rotPips += card.rot; });
       if (card.dmgAll) {
@@ -436,7 +509,7 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
         const empty = side.court.findIndex((c) => !c);
         const strongest = other.court.filter(Boolean).sort((a, b) => b!.atk - a!.atk)[0];
         if (empty >= 0 && strongest)
-          side.court[empty] = { ...strongest, gen: strongest.gen + 1, curHp: strongest.hp, sick: true, rotPips: 0 };
+          side.court[empty] = { ...strongest, gen: strongest.gen + 1, curHp: strongest.hp, sick: true, rotPips: 0, sealed: false };
       }
       if (card.bloodDraw) { hurt(side, 3); for (let i = 0; i < card.bloodDraw; i++) draw(side); }
       if (card.recallSpell && !recallStrongest(side, other)) draw(side);
@@ -444,13 +517,31 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
         const empty = side.court.findIndex((c) => !c);
         const strongest = side.court.filter(Boolean).sort((a, b) => b!.atk - a!.atk)[0];
         if (empty >= 0 && strongest)
-          side.court[empty] = { ...strongest, gen: strongest.gen + 1, curHp: strongest.hp, sick: true, rotPips: 0 };
+          side.court[empty] = { ...strongest, gen: strongest.gen + 1, curHp: strongest.hp, sick: true, rotPips: 0, sealed: false };
         else { draw(side); draw(side); }
       }
       if (card.shieldTax) {
         const paid = Math.min(card.shieldTax, other.shield);
         other.shield -= paid; side.shield += paid;
         if (paid === 0) hurt(other, 2 + chordBonus);
+      }
+      if (card.formationBuff) {
+        // Raise the Phalanx: +1 attack each, +1 more with an ally beside.
+        side.court.forEach((c, i) => {
+          if (c) c.atk += 1 + (formationBonus(side.court, i) > 0 ? 1 : 0) + sealBonus;
+        });
+      }
+      if (card.ghostEvict) {
+        // Evict the Ghosts: clear the other court's hauntings for damage.
+        const cleared = other.ghosts.reduce((a, b) => a + b, 0);
+        other.ghosts = [0, 0, 0, 0];
+        if (cleared > 0) hurt(other, cleared + chordBonus + sealBonus);
+        else draw(side);
+      }
+      if (card.rotateCourt) {
+        // Change Seats: creatures rotate left; ghosts stay with their slot.
+        side.court = [side.court[1], side.court[2], side.court[3], side.court[0]];
+        draw(side);
       }
       sendEcho(side, other, card);
     }
@@ -462,6 +553,18 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
     return true;
   };
   const aiPlay = (side: Side, other: Side, turn: number) => {
+    // Seal policy: once per duel, from turn 2, wax the best card it cannot
+    // play yet (cost above ink) or one about to rot away — patience priced
+    // at a fresh gen-1 echo. By turn 6, seal the biggest card regardless.
+    if (!side.sealUsed && turn >= 2) {
+      const candidates = side.hand.filter((c) => !c.sealed && c.cost >= 3 &&
+        (c.cost > side.ink || c.rotPips >= 2 || turn >= 6));
+      if (candidates.length) {
+        const target = candidates.sort((a, b) => b.cost - a.cost || b.rotPips - a.rotPips)[0];
+        target.sealed = true; target.rotPips = 0;
+        side.sealUsed = true; seals++;
+      }
+    }
     // Recall policy: ring once, from turn 3, when a real loan is waiting in
     // the other deck (an echo worth reclaiming) or the hand runs thin.
     if (!side.recallUsed && turn >= 3) {
@@ -491,11 +594,18 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
           if (!spell || !play(side, other, spell[1], -1)) return;
           continue;
         }
-        // Mirror Court: prefer facing your own archetype (resonance +2),
-        // else the slot opposite the weakest defender, else open face damage.
-        const mirrorSlot = empty.find((i) => other.court[i]?.arch === card.arch);
-        const slot = mirrorSlot ?? empty.sort((a, b) =>
-          (other.court[a] ? other.court[a]!.curHp : -9) - (other.court[b] ? other.court[b]!.curHp : -9))[0];
+        // Placement is a duel of three geometries: Mirror resonance (+2
+        // facing your own archetype), Formation (+1 per adjacent ally) and
+        // Haunted Slots (ghosts inherited as +1/+1) — plus open face damage.
+        const slotScore = (i: number) =>
+          (other.court[i]?.arch === card.arch ? 4 : 0) +
+          formationBonus(side.court, i) * 1.5 +
+          // A Standard-Bearer buffs every neighbour it lands beside, so a
+          // slot flanked on both sides is worth double to the banner.
+          (card.banner ? formationBonus(side.court, i) * 2 : 0) +
+          side.ghosts[i] * (card.cost >= 3 ? 2 : 1) +
+          (other.court[i] ? Math.max(0, 3 - other.court[i]!.curHp) * 0.4 : 2);
+        const slot = empty.sort((a, b) => slotScore(b) - slotScore(a) || a - b)[0];
         if (!play(side, other, idx, slot)) return;
       } else if (!play(side, other, idx, -1)) return;
     }
@@ -504,21 +614,28 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
     for (let i = 0; i < 4; i++) {
       const c = side.court[i];
       if (!c || c.sick) continue;
+      // COURT FORMATION: allies standing beside the striker add +1 each.
+      const formation = formationBonus(side.court, i);
+      if (formation > 0) formationStrikes++;
       const def = other.court[i];
       if (def) {
         // Mirror resonance: striking your own archetype across the court +2.
         const resonance = def.arch === c.arch ? 2 : 0;
         if (resonance) mirrorStrikes++;
-        def.curHp -= c.atk + resonance; c.curHp -= def.atk;
+        def.curHp -= c.atk + formation + resonance; c.curHp -= def.atk;
         if (def.extra === "thorns") c.curHp -= 1;
         if (def.curHp <= 0) kill(other, side, i);
         if (c.curHp <= 0 && side.court[i] === c) kill(side, other, i);
-      } else hurt(other, c.atk);
+      } else hurt(other, c.atk + formation);
       if (you.hp <= 0 || foe.hp <= 0) return;
     }
   };
   const rot = (side: Side) => {
-    const bursting = side.hand.filter((c) => { c.rotPips += 1; return c.rotPips >= 3; });
+    // A sealed card does not rot: the wax keeps the court waiting.
+    const bursting = side.hand.filter((c) => {
+      if (c.sealed) return false;
+      c.rotPips += 1; return c.rotPips >= 3;
+    });
     for (const c of bursting) {
       side.hand.splice(side.hand.indexOf(c), 1); rotBursts++; hurt(side, 2);
       // Rot Bloom: the burst flowers — +3 shield and +1 ink next turn.
@@ -570,6 +687,7 @@ export function simulateDuel(seed: number, rival: Rival, difficulty: Difficulty 
     rotBursts, cardsPlayed, faded, mirrorStrikes, blooms,
     wager, wagerNet: winner === "you" ? wager : winner === "foe" ? -wager : 0,
     bossPhase, chords, grandChords, recalls, taxed,
+    formationStrikes, ghostsCreated, ghostsConsumed, seals, sealedPlayed,
     distinctPlayed: [...distinctPlayed],
   };
 }
@@ -579,6 +697,8 @@ export interface BalanceReport {
   avgTurns: number; avgEchoes: number; avgRotBursts: number; avgCardsPlayed: number;
   avgFaded: number; avgMirrorStrikes: number; avgBlooms: number;
   avgChords: number; avgGrandChords: number; avgRecalls: number; taxedRate: number;
+  avgFormationStrikes: number; avgGhostsCreated: number; avgGhostsConsumed: number;
+  avgSeals: number; avgSealedPlayed: number;
   wagerDuels: number; wagerWins: number; wagerNetHp: number;
   bossDuels: number; bossPhaseRate: number;
   distinctCardsPlayed: number; distinctCardsInWins: number;
@@ -586,13 +706,14 @@ export interface BalanceReport {
   difficultyWinRates: Record<Difficulty, number>;
   sweepDuels: number;
 }
-/** Main ladder: every one of the 48 rivals, 50 seeded rematches each (2400
+/** Main ladder: every one of the 54 rivals, 50 seeded rematches each (2700
  *  duels at Court difficulty), plus a difficulty sweep of 20 rematches per
- *  rival at each of Story / Court / Ninth (2880 more). */
+ *  rival at each of Story / Court / Ninth (3240 more). */
 export function balanceReport(): BalanceReport {
   let youWins = 0, foeWins = 0, draws = 0, turns = 0, echoes = 0, bursts = 0, played = 0, duels = 0;
   let faded = 0, mirrors = 0, blooms = 0, wagerDuels = 0, wagerWins = 0, wagerNetHp = 0;
   let bossDuels = 0, bossPhases = 0, chords = 0, grandChords = 0, recalls = 0, taxedDuels = 0;
+  let formation = 0, ghostsMade = 0, ghostsEaten = 0, seals = 0, sealedPlayed = 0;
   const distinct = new Set<string>(), distinctWins = new Set<string>();
   const chapterWins = CHAPTERS.map(() => 0), chapterDuels = CHAPTERS.map(() => 0);
   for (const rival of RIVALS) {
@@ -601,6 +722,8 @@ export function balanceReport(): BalanceReport {
       duels++; turns += r.turns; echoes += r.echoes; bursts += r.rotBursts; played += r.cardsPlayed;
       faded += r.faded; mirrors += r.mirrorStrikes; blooms += r.blooms;
       chords += r.chords; grandChords += r.grandChords; recalls += r.recalls;
+      formation += r.formationStrikes; ghostsMade += r.ghostsCreated;
+      ghostsEaten += r.ghostsConsumed; seals += r.seals; sealedPlayed += r.sealedPlayed;
       if (r.taxed) taxedDuels++;
       r.distinctPlayed.forEach((u) => distinct.add(u));
       chapterDuels[rival.chapter]++;
@@ -633,6 +756,9 @@ export function balanceReport(): BalanceReport {
     avgFaded: avg(faded), avgMirrorStrikes: avg(mirrors), avgBlooms: avg(blooms),
     avgChords: avg(chords), avgGrandChords: avg(grandChords), avgRecalls: avg(recalls),
     taxedRate: pct(taxedDuels, duels),
+    avgFormationStrikes: avg(formation), avgGhostsCreated: avg(ghostsMade),
+    avgGhostsConsumed: avg(ghostsEaten), avgSeals: avg(seals),
+    avgSealedPlayed: avg(sealedPlayed),
     wagerDuels, wagerWins, wagerNetHp, bossDuels,
     bossPhaseRate: pct(bossPhases, bossDuels),
     distinctCardsPlayed: distinct.size, distinctCardsInWins: distinctWins.size,
@@ -664,7 +790,7 @@ export function handIn(outDir: string): string {
 
 function main(): void {
   const report = balanceReport();
-  console.log("ECHO COURT — 324 cards that arm your enemy, and fade");
+  console.log("ECHO COURT — 378 cards that arm your enemy, and fade");
   console.log(`scale: ${SCALE.cards} cards (${SCALE.creatures} creatures + ${SCALE.spells} spells) = ` +
     `${SCALE.archetypes} archetypes x ${SCALE.houses} houses; ${SCALE.rivals} rivals in ${SCALE.chapters} chapters ` +
     `(${SCALE.bosses} bosses with a phase two); ${SCALE.traits} traits; ${SCALE.blessings} blessings; ${SCALE.moons} moon phases; 3 difficulties`);
@@ -674,6 +800,9 @@ function main(): void {
     `${report.avgMirrorStrikes} mirror strikes, ${report.avgRotBursts} rot bursts blooming, ` +
     `${report.avgChords} chords + ${report.avgGrandChords} grand chords, ${report.avgRecalls} recall bells rung, ` +
     `court tax reached in ${report.taxedRate}% of duels, ${report.avgCardsPlayed} cards played per duel`);
+  console.log(`third verse: ${report.avgFormationStrikes} formation strikes, ` +
+    `${report.avgGhostsCreated} ghosts left in slots (${report.avgGhostsConsumed} inherited as +1/+1), ` +
+    `${report.avgSeals} cards sealed (${report.avgSealedPlayed} played at +${SEAL_POWER} power) per duel`);
   console.log(`chapters: starter win rate by chapter ${report.chapterWinRates.map((w) => w + "%").join(" / ")}; ` +
     `difficulty sweep (${report.sweepDuels} duels): Story ${report.difficultyWinRates.story}% / Court ${report.difficultyWinRates.court}% / Ninth ${report.difficultyWinRates.ninth}% starter wins; ` +
     `wager policy (stake 4 in chapters I-II): ${report.wagerWins}/${report.wagerDuels} won, net ${report.wagerNetHp >= 0 ? "+" : ""}${report.wagerNetHp} HP; ` +

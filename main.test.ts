@@ -2,43 +2,45 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  ALL_CARDS, ARCHETYPES, BLESSINGS, CHAPTERS, DIFFICULTIES, HOUSES, MOONS,
-  RIVALS, SCALE, TAX_START_TURN, TRAIT_NAMES,
-  balanceReport, chordLevel, echoInterest, simulateDuel,
+  ALL_CARDS, ARCHETYPES, BLESSINGS, CHAPTERS, DIFFICULTIES, GHOST_CAP, HOUSES,
+  MOONS, RIVALS, SCALE, SEAL_POWER, TAX_START_TURN, TRAIT_NAMES,
+  balanceReport, chordLevel, echoInterest, formationBonus, simulateDuel,
 } from "./main.ts";
 
-test("scale is real: 36 archetypes x 9 houses = 324 distinct cards", () => {
-  assert.equal(ARCHETYPES.length, 36);
+test("scale is real: 42 archetypes x 9 houses = 378 distinct cards", () => {
+  assert.equal(ARCHETYPES.length, 42);
   assert.equal(HOUSES.length, 9);
-  assert.equal(ALL_CARDS.length, 324);
-  assert.equal(new Set(ALL_CARDS.map((c) => c.uid)).size, 324);
-  assert.equal(new Set(ALL_CARDS.map((c) => c.name)).size, 324);
-  assert.equal(SCALE.creatures + SCALE.spells, 324);
-  assert.equal(SCALE.creatures, 180);
-  assert.equal(SCALE.spells, 144);
+  assert.equal(ALL_CARDS.length, 378);
+  assert.equal(new Set(ALL_CARDS.map((c) => c.uid)).size, 378);
+  assert.equal(new Set(ALL_CARDS.map((c) => c.name)).size, 378);
+  assert.equal(SCALE.creatures + SCALE.spells, 378);
+  assert.equal(SCALE.creatures, 207);
+  assert.equal(SCALE.spells, 171);
 });
 
-test("48 rivals in 8 chapters, 8 bosses, 30 traits, 30 blessings, 8 moons", () => {
-  assert.equal(RIVALS.length, 48);
-  assert.equal(new Set(RIVALS.map((r) => r.name)).size, 48);
-  assert.equal(CHAPTERS.length, 8);
-  for (let ch = 0; ch < 8; ch++) {
+test("54 rivals in 9 chapters, 9 bosses, 36 traits, 36 blessings, 8 moons", () => {
+  assert.equal(RIVALS.length, 54);
+  assert.equal(new Set(RIVALS.map((r) => r.name)).size, 54);
+  assert.equal(CHAPTERS.length, 9);
+  for (let ch = 0; ch < 9; ch++) {
     assert.equal(RIVALS.filter((r) => r.chapter === ch).length, 6);
     assert.equal(RIVALS.filter((r) => r.chapter === ch && r.boss).length, 1);
   }
-  assert.equal(SCALE.bosses, 8);
-  assert.equal(TRAIT_NAMES.length, 30);
-  assert.equal(BLESSINGS.length, 30);
+  assert.equal(SCALE.bosses, 9);
+  assert.equal(TRAIT_NAMES.length, 36);
+  assert.equal(BLESSINGS.length, 36);
   assert.equal(MOONS.length, 8);
-  // the final rival is the player themselves, harmonising with themselves
-  assert.equal(RIVALS[47].name, "YOU, IN THE SECOND VERSE");
-  assert.equal(RIVALS[47].boss, true);
-  assert.equal(RIVALS[47].trait, "The Final Verse");
-  // chapter VIII showcases the six Second Verse traits, in order
+  // the final rival is the player themselves, in formation with themselves
+  assert.equal(RIVALS[53].name, "YOU, IN THE THIRD VERSE");
+  assert.equal(RIVALS[53].boss, true);
+  assert.equal(RIVALS[53].trait, "The Third Verse");
+  // chapters VIII-IX showcase the twelve Second/Third Verse traits, in order
   assert.deepEqual(
     RIVALS.slice(42).map((r) => r.trait),
     ["Chordbreaker", "Bell Thief", "Tax Collector", "Rot Shepherd",
-     "Grand Choirmaster", "The Final Verse"],
+     "Grand Choirmaster", "The Final Verse",
+     "Phalanx Breaker", "Ghost Tax", "Seal Thief", "Landlord of Ghosts",
+     "The Unsealed Saint", "The Third Verse"],
   );
 });
 
@@ -57,6 +59,15 @@ test("the Second Verse set exists in all 9 houses each", () => {
   }
   assert.ok(ALL_CARDS.every((c) => c.arch !== "recallbell" || c.recallSpell));
   assert.ok(ALL_CARDS.every((c) => c.arch !== "courttax" || c.shieldTax === 4));
+});
+
+test("the Third Verse set exists in all 9 houses each", () => {
+  for (const arch of ["standardbearer", "ghostlandlord", "sealkeeper", "phalanx", "evict", "changeseats"]) {
+    assert.equal(ALL_CARDS.filter((c) => c.arch === arch).length, 9, arch);
+  }
+  assert.ok(ALL_CARDS.every((c) => c.arch !== "ghostlandlord" || c.deathHaunt === 2));
+  assert.ok(ALL_CARDS.every((c) => c.arch !== "sealkeeper" || c.refreshSeal));
+  assert.ok(ALL_CARDS.every((c) => c.arch !== "standardbearer" || c.banner));
 });
 
 test("echo decay: interest by generation, gen-4 dissolves", () => {
@@ -99,7 +110,7 @@ test("recall bells ring in real duels, at most a bounded number", () => {
 });
 
 test("court tax ends stalls: taxed duels finish, draws stay rare", () => {
-  assert.equal(TAX_START_TURN, 12);
+  assert.equal(TAX_START_TURN, 10);
   let taxed = 0, draws = 0, longest = 0;
   for (let k = 0; k < 200; k++) {
     const r = simulateDuel(63000 + k, RIVALS[k % 48]);
@@ -156,18 +167,48 @@ test("difficulty really bends the duel: story easier than ninth", () => {
   assert.ok(story > ninth, `story ${story} should beat ninth ${ninth}`);
 });
 
-test("balance: 2400 duels, ramped chapters, every law measured", () => {
+test("formation bonus counts living neighbours, wings included", () => {
+  const c = {};
+  assert.equal(formationBonus([null, null, null, null], 1), 0);
+  assert.equal(formationBonus([c, null, null, null], 0), 0);
+  assert.equal(formationBonus([c, c, null, null], 0), 1);
+  assert.equal(formationBonus([c, c, c, null], 1), 2);
+  assert.equal(formationBonus([null, c, null, c], 3), 0);
+  assert.equal(formationBonus([null, null, c, c], 3), 1);
+});
+
+test("formation, haunting and the seal fire in real duels", () => {
+  let formation = 0, made = 0, eaten = 0, seals = 0, sealedPlayed = 0;
+  for (let k = 0; k < 80; k++) {
+    const r = simulateDuel(71000 + k, RIVALS[k % 54]);
+    formation += r.formationStrikes;
+    made += r.ghostsCreated; eaten += r.ghostsConsumed;
+    seals += r.seals; sealedPlayed += r.sealedPlayed;
+    assert.ok(r.ghostsConsumed <= r.ghostsCreated + 8,
+      "ghosts are inherited, not invented");
+    assert.ok(r.sealedPlayed <= r.seals, "only sealed cards play sealed");
+  }
+  assert.ok(formation > 400, `formation should be routine, got ${formation} in 80 duels`);
+  assert.ok(made > 400, `slots should haunt often, got ${made} ghosts in 80 duels`);
+  assert.ok(eaten > 200, `ghosts should be inherited, got ${eaten} in 80 duels`);
+  assert.ok(seals >= 100, `both duelists should usually seal, got ${seals} in 80 duels`);
+  assert.ok(sealedPlayed > 60, `sealed cards should get played, got ${sealedPlayed}`);
+  assert.equal(GHOST_CAP, 3);
+  assert.equal(SEAL_POWER, 2);
+});
+
+test("balance: 2700 duels, ramped chapters, every law measured", () => {
   const r = balanceReport();
-  assert.equal(r.duels, 2400);
-  assert.equal(r.youWins + r.foeWins + r.draws, 2400);
-  assert.ok(r.draws <= 12, `draws ${r.draws}/2400`);
+  assert.equal(r.duels, 2700);
+  assert.equal(r.youWins + r.foeWins + r.draws, 2700);
+  assert.ok(r.draws <= 12, `draws ${r.draws}/2700`);
   const winRate = r.youWins / r.duels;
-  assert.ok(winRate > 0.38 && winRate < 0.52, `starter win rate ${winRate}`);
-  assert.equal(r.chapterWinRates.length, 8);
-  assert.ok(r.chapterWinRates[0] > r.chapterWinRates[7],
+  assert.ok(winRate > 0.40 && winRate < 0.50, `starter win rate ${winRate}`);
+  assert.equal(r.chapterWinRates.length, 9);
+  assert.ok(r.chapterWinRates[0] > r.chapterWinRates[8],
     `chapter ramp ${r.chapterWinRates.join("/")}`);
-  assert.ok(r.chapterWinRates[0] > 50, "chapter I should favour the starter");
-  assert.ok(r.chapterWinRates[7] < 40, "chapter VIII should be a wall");
+  assert.ok(r.chapterWinRates[0] > 55, "chapter I should favour the starter");
+  assert.ok(r.chapterWinRates[8] < 40, "chapter IX should be a wall");
   assert.ok(r.avgEchoes >= 10, `echo law should fire often, avg ${r.avgEchoes}`);
   assert.ok(r.avgFaded > 0, "echoes fade away");
   assert.ok(r.avgMirrorStrikes > 0, "mirror strikes happen");
@@ -180,11 +221,16 @@ test("balance: 2400 duels, ramped chapters, every law measured", () => {
   assert.ok(r.wagerNetHp > 0, `early-chapter wager policy should profit, net ${r.wagerNetHp}`);
   assert.ok(r.bossPhaseRate > 20 && r.bossPhaseRate < 95,
     `boss phase two rate ${r.bossPhaseRate}%`);
-  assert.equal(r.sweepDuels, 2880);
+  assert.ok(r.avgFormationStrikes >= 5, `formation strikes per duel ${r.avgFormationStrikes}`);
+  assert.ok(r.avgGhostsCreated >= 5, `ghosts per duel ${r.avgGhostsCreated}`);
+  assert.ok(r.avgGhostsConsumed >= 3, `ghosts inherited per duel ${r.avgGhostsConsumed}`);
+  assert.ok(r.avgSeals >= 1.5, `seals per duel ${r.avgSeals}`);
+  assert.ok(r.avgSealedPlayed >= 1, `sealed cards played per duel ${r.avgSealedPlayed}`);
+  assert.equal(r.sweepDuels, 3240);
   assert.ok(r.difficultyWinRates.story > r.difficultyWinRates.court,
     `story ${r.difficultyWinRates.story} vs court ${r.difficultyWinRates.court}`);
   assert.ok(r.difficultyWinRates.court > r.difficultyWinRates.ninth,
     `court ${r.difficultyWinRates.court} vs ninth ${r.difficultyWinRates.ninth}`);
-  assert.equal(r.distinctCardsPlayed, 324, "every card in the game gets played");
-  assert.ok(r.distinctCardsInWins >= 280, "winning decks are diverse");
+  assert.equal(r.distinctCardsPlayed, 378, "every card in the game gets played");
+  assert.ok(r.distinctCardsInWins >= 330, "winning decks are diverse");
 });
